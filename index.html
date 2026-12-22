@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Neked</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--felt:#2f4a45;--felt2:#263d39;--cream:#f6ecd9;--ink:#3b2b26;--red:#c8413b;--red2:#a9322d;--thread:#f3d9b0}
+*{box-sizing:border-box;margin:0}
+body{min-height:100svh;background:radial-gradient(circle at 50% 30%,var(--felt),var(--felt2)) fixed;color:var(--cream);font:500 17px/1.45 Nunito,sans-serif;text-align:center}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px dashed var(--thread);outline-offset:4px}
+main{min-height:100svh;max-width:430px;margin:auto;padding:28px 20px 108px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+main.on{display:flex}
+h1{font:700 44px/1.1 Caveat,cursive}
+h2{font:700 38px/1.1 Caveat,cursive}
+nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;background:var(--cream);border-radius:99px;padding:5px;box-shadow:0 8px 20px #0006;z-index:5}
+nav button{border:0;background:none;color:var(--ink);font-weight:700;padding:11px 26px;border-radius:99px}
+nav button.on{background:var(--red);color:#fff}
+#heart{background:none;border:0;width:min(60vw,240px);animation:beat 1.6s ease-in-out infinite}
+#heart svg{width:100%;display:block;filter:drop-shadow(0 12px 14px #0006)}
+@keyframes beat{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.06)}28%{transform:scale(1.02)}}
+.card{width:100%;background:var(--cream);color:var(--ink);border-radius:22px;padding:11px;box-shadow:0 14px 26px #0005}
+.inner{border:2px dashed var(--red);border-radius:14px;padding:20px 16px}
+.hand{font:500 30px/1.22 Caveat,cursive}
+#card{display:none;animation:pop .5s}
+.date{font-size:15px;color:var(--red2);font-weight:700;margin-bottom:8px}
+#photo{display:none;width:100%;border-radius:10px;margin-top:16px}
+.open #heart{width:80px}.open #card{display:block}
+.count b{color:var(--thread)}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.95)}}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
+.menu button{border:0;border-radius:22px;padding:9px;color:var(--ink);box-shadow:0 10px 18px #0005}
+.menu button>span{display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;border:2px dashed #3b2b2666;border-radius:14px;padding:16px 6px}
+.menu [hidden]{display:none}.menu svg{width:62px;height:62px}
+.menu b{font-size:18px;line-height:1.2}.menu small{font-size:14px;line-height:1.3}
+.top{width:100%;display:flex;align-items:center;justify-content:space-between}
+.pill{background:none;border:2px dashed var(--thread);border-radius:99px;padding:8px 16px;font-weight:700}
+.grid{width:100%;display:grid;gap:5px;background:var(--cream);padding:9px;border-radius:18px;box-shadow:0 14px 26px #0005}
+.tile{position:relative;aspect-ratio:1;overflow:hidden;border:0;padding:0;border-radius:7px;background:#ddd}
+.tile img{position:absolute;width:300%;height:300%;max-width:none;object-fit:cover;pointer-events:none}
+.tile.sel{outline:4px solid var(--red);outline-offset:-1px;z-index:1}
+.done.grid{gap:0}.done .tile{border-radius:0}
+.mem{border:0;padding:0;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--red);position:relative}
+.mem::after{content:"";position:absolute;inset:6px;border:2px dashed var(--thread);border-radius:8px}
+.mem img{width:100%;height:100%;object-fit:cover;display:none}
+.mem.up img{display:block}.mem.up::after{display:none}.mem.ok{opacity:.55}
+.vaszon{width:100%;border-radius:20px;background:#1d2c4d;box-shadow:0 14px 26px #0005;touch-action:none;display:block}
+#fVaszon{aspect-ratio:1/1;background:#3f655d}
+#iGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:88%}
+.pol{position:relative;border:0;background:var(--cream);color:var(--ink);padding:8px 8px 0;border-radius:6px;box-shadow:0 8px 16px #0005;transition:transform .2s}
+.pol:nth-child(odd){transform:rotate(-2deg)}.pol:nth-child(even){transform:rotate(1.6deg)}
+.pol img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:3px}
+.pol span{display:flex;align-items:center;justify-content:center;height:40px;font:700 21px/1 Caveat,cursive}
+.pol i{position:absolute;top:-7px;left:-7px;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:700 18px/34px Nunito,sans-serif;display:none}
+.pol.kesz i{display:block}.pol.rossz{animation:raz .4s;box-shadow:0 0 0 4px var(--red)}
+@keyframes raz{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.chips:empty{display:none}
+.chips button{width:44px;height:44px;border-radius:50%;border:2px dashed var(--thread);background:none;font-weight:700}
+.chips .kesz{background:#f3d9b040;border-style:solid}.chips .on{background:var(--red);border:2px solid var(--red);color:#fff}
+.win{display:none;scroll-margin-bottom:165px}.win.on{display:block;animation:pop .5s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="ma" class="on">
+ <h1 id="hello"></h1>
+ <button id="heart" aria-label="Mai üzenet megnyitása"><svg viewBox="0 0 200 180"><path d="M100 170C40 125 10 92 10 55 10 28 30 10 55 10c20 0 36 11 45 28 9-17 25-28 45-28 25 0 45 18 45 45 0 37-30 70-90 115Z" fill="#c8413b"/><path d="M100 155C48 115 22 86 22 56 22 35 37 22 56 22c20 0 35 13 44 35 9-22 24-35 44-35 19 0 34 13 34 34 0 30-26 59-78 99Z" fill="none" stroke="#f3d9b0" stroke-width="3.5" stroke-dasharray="9 7" stroke-linecap="round"/></svg></button>
+ <p id="hint">Érintsd meg a szívet</p>
+ <section id="card" class="card"><div class="inner"><p class="date" id="date"></p><p id="msg" class="hand"></p><img id="photo" alt="Közös fotónk"></div></section>
+ <p class="count" id="count"></p>
+</main>
+
+<main id="jatekok">
+ <h1>Játsszunk!</h1>
+ <p>Minden játék végén vár egy titkos üzenet.</p>
+ <div class="menu">
+  <button data-go="kirako" style="background:#f0b95b"><span><svg viewBox="0 0 60 60" fill="#3b2b26"><path d="M6 14h17c-3-9 13-9 10 0h15v14c9-3 9 13 0 10v16H33c3-9-13-9-10 0H6V38c9 3 9-13 0-10Z"/></svg><b>Kirakó</b><small>a közös képünkből</small></span></button>
+  <button data-go="memoria" style="background:#e89a86"><span><svg viewBox="0 0 60 60"><rect x="6" y="12" width="28" height="36" rx="5" fill="#3b2b26"/><rect x="26" y="8" width="28" height="36" rx="5" fill="#f6ecd9" stroke="#3b2b26" stroke-width="3"/><path d="M40 35c-8-6-10-9-10-13a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-2 7-10 13Z" fill="#c8413b"/></svg><b>Memória</b><small>párosítsd a fotókat</small></span></button>
+  <button data-go="szivfogo" style="background:#9cc3b0"><span><svg viewBox="0 0 60 60"><path d="M30 30C17 21 13 16 13 11a8 8 0 0 1 17-2 8 8 0 0 1 17 2c0 5-4 10-17 19Z" fill="#c8413b"/><path d="M8 36h44l-6 18H14Z" fill="#3b2b26"/><path d="M14 43h32" stroke="#f3d9b0" stroke-width="3" stroke-dasharray="5 4"/></svg><b>Szívfogó</b><small>kapd el mindet</small></span></button>
+  <button data-go="idorend" style="background:#f6ecd9"><span><svg viewBox="0 0 60 60"><g transform="rotate(-9 20 30)"><rect x="5" y="12" width="29" height="36" rx="3" fill="#3b2b26"/><rect x="9" y="16" width="21" height="22" fill="#9cc3b0"/></g><g transform="rotate(8 40 32)"><rect x="26" y="14" width="29" height="36" rx="3" fill="#c8413b"/><rect x="30" y="18" width="21" height="22" fill="#f3d9b0"/><path d="M40 35c-6-4-7-6-7-9a3.5 3.5 0 0 1 7-1 3.5 3.5 0 0 1 7 1c0 3-1 5-7 9Z" fill="#c8413b"/></g></svg><b>Időutazás</b><small>melyik volt előbb?</small></span></button>
+ </div>
+</main>
+
+<main id="kirako"><div class="top"><button class="pill" data-go="jatekok">Vissza</button><span id="kLep"></span></div><h2>Kirakó</h2><div class="chips"></div><p id="kHint">Koppints két darabra, és helyet cserélnek.</p><div class="grid" id="kGrid" style="grid-template-columns:repeat(3,1fr)"></div><div class="card win" id="kWin"><div class="inner hand"></div></div><button class="pill" id="kUj">Új kirakó</button></main>
+<main id="memoria"><div class="top"><button class="pill" data-go="jatekok">Vissza</button><span id="mLep"></span></div><h2>Memória</h2><div class="chips"></div><div class="grid" id="mGrid" style="grid-template-columns:repeat(3,1fr)"></div><div class="card win" id="mWin"><div class="inner hand"></div></div><button class="pill" id="mUj">Újrakeverés</button></main>
+<main id="szivfogo"><div class="top"><button class="pill" data-go="jatekok">Vissza</button><span id="fPont"></span></div><h2>Szívfogó</h2><div class="chips"></div><p>Húzd az ujjad, és kapd el a szíveket. A felhő elvisz egyet.</p><canvas id="fVaszon" class="vaszon" aria-label="Szívfogó játéktér"></canvas><div class="card win" id="fWin"><div class="inner hand"></div></div><button class="pill" id="fUj">Újra</button></main>
+<main id="idorend"><div class="top"><button class="pill" data-go="jatekok">Vissza</button><span id="iLep"></span></div><h2>Időutazás</h2><div class="chips"></div><p id="iHint"></p><div id="iGrid"></div><div class="card win" id="iWin"><div class="inner hand"></div></div><button class="pill" id="iUj">Újrakeverés</button></main>
+
+<nav><button data-go="ma" class="on">Ma</button><button data-go="jatekok">Játékok</button></nav>
+
+<script>
+/* Minden szöveg és kép a kezelo.html oldalon szerkeszthető, és az adatok.json fájlba kerül.
+   Az itteni értékek csak minták, amíg nincs adatok.json. */
+let D={
+ nev:"Szia, Szívem!", egyutt:"", elso:"2026-12-24",
+ uzenetek:[{szoveg:"Boldog karácsonyt! Itt mostantól minden nap vár rád valami tőlem."},{szoveg:"Ha ma nehéz napod van, hívj fel. Tényleg, most."},{szoveg:"Csak annyi, hogy szeretlek."}],
+ kirako:null, memoria:null, idorend:null, szivfogo:null
+};
+const $=i=>document.getElementById(i), nap=s=>{const[y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)/864e5};
+const most=new Date(), ma=Date.UTC(most.getFullYear(),most.getMonth(),most.getDate())/864e5;
+const maiISO=new Date(ma*864e5).toISOString().slice(0,10);
+const kever=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const svg=s=>"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">'+s+"</svg>");
+const mintaTaj=svg('<rect width="300" height="300" fill="#f5b57a"/><rect width="300" height="90" fill="#ee8f74"/><circle cx="205" cy="105" r="38" fill="#fff0c4"/><path d="M0 170L70 95l55 60 45-40 130 75v40H0Z" fill="#6d6a8c"/><path d="M0 185q80-35 160-5t140-10v40H0Z" fill="#3f6b5c"/><rect y="200" width="300" height="100" fill="#4c8a9c"/><path d="M170 215h70M160 232h90M180 249h50" stroke="#fff0c4" stroke-width="5" stroke-linecap="round"/><path d="M0 262q90-22 170 38H0Z" fill="#2b4a40"/><path d="M40 265l35-62 35 62Z" fill="#c8413b"/><path d="M66 265l9-34 9 34Z" fill="#3b2b26"/>');
+const mk=(b,s)=>svg('<rect width="300" height="300" fill="'+b+'"/>'+s);
+const mintak=[mk("#f5b57a",'<circle cx="150" cy="150" r="70" fill="#fff0c4"/>'),mk("#37506b",'<path d="M185 75a80 80 0 1 0 40 130 70 70 0 0 1-40-130Z" fill="#f3d9b0"/>'),mk("#9cc3b0",'<path d="M150 65l105 175H45Z" fill="#2f4a45"/><path d="M150 65l35 58q-35 25-70 0Z" fill="#fff"/>'),mk("#e89a86",'<path d="M150 235C80 180 55 150 55 115a48 48 0 0 1 95-14 48 48 0 0 1 95 14c0 35-25 65-95 120Z" fill="#fff3e0"/>'),mk("#d9c7e8",'<path d="M70 150l80-70 80 70v80H70Z" fill="#6b4a7d"/><rect x="130" y="175" width="40" height="55" fill="#f3d9b0"/>'),mk("#7fb4c9",'<path d="M50 175h200l-35 50H85Z" fill="#c8413b"/><path d="M145 60v105H75ZM158 85v80h60Z" fill="#fff8ea"/>')];
+const lada={};
+function go(id){document.querySelectorAll("main").forEach(m=>m.classList.toggle("on",m.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",(b.dataset.go==="ma")===(id==="ma")));scrollTo(0,0);lada[id]&&lada[id]()}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+const nyert=(e,t)=>{e.firstElementChild.textContent=t;e.classList.add("on");e.scrollIntoView({block:"nearest",behavior:"smooth"})};
+
+// Mai üzenet: a mai dátumra időzített nyer, különben a többi sorban
+function mai(){const sima=D.uzenetek.filter(u=>!u.datum),sor=Math.max(0,ma-nap(D.elso)),u=D.uzenetek.find(u=>u.datum===maiISO)||sima[sor%sima.length]||{szoveg:"Szeretlek."};
+$("hello").textContent=D.nev;$("msg").textContent=u.szoveg;
+$("date").textContent=most.toLocaleDateString("hu-HU",{month:"long",day:"numeric",weekday:"long"});
+if(D.egyutt)$("count").innerHTML="<b>"+(ma-nap(D.egyutt))+" napja</b> vagyunk együtt";
+if(u.foto){$("photo").onload=()=>$("photo").style.display="block";$("photo").src=u.foto}}
+$("heart").onclick=()=>{$("ma").classList.add("open");$("hint").textContent="Holnap új üzenet vár"};
+(async()=>{const tar="neked:"+location.pathname;try{const r=await fetch("adatok.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();D={...D,kirako:[],memoria:[],idorend:[],szivfogo:[],...d};try{localStorage.setItem(tar,JSON.stringify(D))}catch{}}
+ catch{try{D=JSON.parse(localStorage.getItem(tar))||D}catch{}}mai();menu()})();
+
+// ---- Menetek: minden játékból akárhány készülhet, és bármelyik újrajátszható ----
+const MINTA={kirako:[{id:"a",kep:mintaTaj,titok:"Összeraktad! Ezt a napot bármikor újraélném veled."},{id:"b",kep:mintak[5],titok:"Ez is megvan! Ügyes vagy."}],
+ memoria:[{id:"a",kepek:mintak,titok:"Megvan mind! Gyűjtsünk még sok ilyen képet."},{id:"b",kepek:mintak.slice(0,3),titok:"Ez villámgyors volt!"}],
+ idorend:[{id:"a",kepek:[{kep:mintak[3],felirat:"első randi"},{kep:mintak[2],felirat:"első kirándulás"},{kep:mintak[5],felirat:"nyár a tónál"},{kep:mintak[4],felirat:"az új lakás"}],titok:"Ez volt eddig. A folytatásra vagyok a legkíváncsibb."}],
+ szivfogo:[{id:"a",cel:12,titok:"Elkaptad mindet! Az enyém amúgy is rég a tiéd."},{id:"b",cel:20,titok:"Húsz szív! Ennyiszer puszillak meg ma."}]};
+const JO={kirako:m=>m.kep,memoria:m=>m.kepek.length>1,idorend:m=>m.kepek.length>1,szivfogo:()=>true};
+const menetek=id=>{const l=D[id]?D[id].filter(JO[id]):MINTA[id];return l.length||id!=="szivfogo"?l:MINTA.szivfogo.slice(0,1)};
+const keszTar="neked-kesz:"+location.pathname;let kesz=new Set();try{kesz=new Set(JSON.parse(localStorage.getItem(keszTar)))}catch{}
+const JATEK={kirako:{b:"kUj",w:"kWin",f:kirako},memoria:{b:"mUj",w:"mWin",f:memoria},szivfogo:{b:"fUj",w:"fWin",f:szivfogo},idorend:{b:"iUj",w:"iWin",f:ido}};
+function menu(){Object.keys(JATEK).forEach(id=>document.querySelector('.menu [data-go="'+id+'"]').hidden=!menetek(id).length)}
+function chipek(id,i){const M=menetek(id),c=$(id).querySelector(".chips");c.replaceChildren();if(M.length>1)M.forEach((m,q)=>{const b=document.createElement("button");b.textContent=q+1;b.setAttribute("aria-label",(q+1)+". menet"+(kesz.has(id+m.id)?", megvan":""));b.className=q===i?"on":kesz.has(id+m.id)?"kesz":"";b.onclick=()=>indit(id,q);c.append(b)})}
+function indit(id,i){const M=menetek(id),j=JATEK[id];if(!M.length)return;if(i===undefined)i=Math.max(0,M.findIndex(m=>!kesz.has(id+m.id)));chipek(id,i);$(j.w).classList.remove("on");$(j.b).textContent="Újrakezdés";$(j.b).onclick=()=>indit(id,i);
+ j.f(M[i],()=>{kesz.add(id+M[i].id);try{localStorage.setItem(keszTar,JSON.stringify([...kesz]))}catch{}chipek(id,i);const tobb=M.length>1;$(j.b).textContent=tobb?"Következő menet":"Még egyszer";$(j.b).onclick=()=>{indit(id,tobb?(i+1)%M.length:i);scrollTo(0,0)};nyert($(j.w),M[i].titok||"Ügyes vagy!")})}
+Object.keys(JATEK).forEach(id=>lada[id]=()=>indit(id));
+
+// Kirakó
+function kirako(m,nyer){const kep=m.kep,g=$("kGrid");let r,sel=null,lep=0;
+ do r=kever([0,1,2,3,4,5,6,7,8]);while(r.every((v,i)=>v===i));
+ g.classList.remove("done");$("kLep").textContent="0 csere";g.innerHTML="";
+ const t=r.map((_,i)=>{const b=document.createElement("button");b.className="tile";b.innerHTML='<img alt="">';b.firstChild.src=kep;b.onclick=()=>{
+   if(g.classList.contains("done"))return;
+   if(sel===null){sel=i;b.classList.add("sel");return}
+   t[sel].classList.remove("sel");if(sel!==i){[r[sel],r[i]]=[r[i],r[sel]];$("kLep").textContent=++lep+" csere";rajz()}sel=null;
+   if(r.every((v,i)=>v===i)){g.classList.add("done");nyer()}};g.append(b);return b});
+ function rajz(){t.forEach((b,i)=>{b.dataset.v=r[i];b.setAttribute("aria-label",(r[i]+1)+". darab");b.firstChild.style.left=-(r[i]%3)*100+"%";b.firstChild.style.top=-(r[i]/3|0)*100+"%"})}rajz()}
+
+// Memória
+let mKor=0;
+function memoria(m,nyer){const kor=++mKor,k=m.kepek,g=$("mGrid");let nyitva=[],par=0,lep=0;g.innerHTML="";$("mLep").textContent="0 próba";
+ kever([...k.keys(),...k.keys()]).forEach(v=>{const b=document.createElement("button");b.className="mem";b.dataset.v=v;b.setAttribute("aria-label","Kártya");b.innerHTML='<img alt="">';b.firstChild.src=k[v];b.onclick=()=>{
+  if(b.classList.contains("up")||nyitva.length>1)return;b.classList.add("up");nyitva.push(b);if(nyitva.length<2)return;$("mLep").textContent=++lep+" próba";
+  const[a,c]=nyitva;if(a.dataset.v===c.dataset.v){a.classList.add("ok");c.classList.add("ok");nyitva=[];if(++par===k.length)nyer()}
+  else setTimeout(()=>{if(kor!==mKor)return;a.classList.remove("up");c.classList.remove("up");nyitva=[]},850)};g.append(b)})}
+
+// Szívfogó
+let fKor=0;
+function szivfogo(m,nyer){const SZIVCEL=+m.cel||12;const kor=++fKor,c=$("fVaszon"),x=c.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2);c.width=c.height=c.clientWidth*dpr;const k=c.width/300;x.setTransform(k,0,0,k,0,0);
+ let px=150,cel=150,pont=0,es=[],ido=0,kov=0,vege=false,elozo=null;const kiir=()=>$("fPont").textContent=pont+" / "+SZIVCEL;kiir();
+ c.onpointerdown=c.onpointermove=e=>{const r=c.getBoundingClientRect();cel=Math.max(32,Math.min(268,(e.clientX-r.left)/r.width*300))};
+ const sziv=(a,b,s)=>{x.save();x.translate(a,b);x.scale(s,s);x.fillStyle="#e2574f";x.beginPath();x.moveTo(0,12);x.bezierCurveTo(-22,-4,-12,-18,0,-7);x.bezierCurveTo(12,-18,22,-4,0,12);x.fill();x.restore()};
+ const kor_=(a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+ function kosar(a){x.strokeStyle="#c08a5c";x.lineWidth=5;x.beginPath();x.arc(a,262,27,Math.PI,0);x.stroke();x.fillStyle="#c08a5c";x.beginPath();x.moveTo(a-37,258);x.lineTo(a+37,258);x.lineTo(a+28,294);x.lineTo(a-28,294);x.fill();x.strokeStyle="#f6ecd9";x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();x.moveTo(a-31,267);x.lineTo(a+31,267);x.moveTo(a-26,285);x.lineTo(a+26,285);x.stroke();x.setLineDash([])}
+ function kep(){x.clearRect(0,0,300,300);es.forEach(o=>{if(o.f){kor_(o.x-10,o.y,9,"#b9c4c8");kor_(o.x+10,o.y,9,"#b9c4c8");kor_(o.x,o.y-5,12,"#b9c4c8")}else sziv(o.x,o.y,o.s)});kosar(px)}
+ function lep(t){if(kor!==fKor||!$("szivfogo").classList.contains("on"))return;const d=Math.min(.05,elozo===null?0:(t-elozo)/1000);elozo=t;ido+=d;px+=(cel-px)*Math.min(1,d*16);
+  if(ido>kov){kov=ido+.62;es.push({x:25+Math.random()*250,y:-20,v:95+Math.random()*50+pont*3,s:.95+Math.random()*.35,f:Math.random()<.2})}
+  es=es.filter(o=>{o.y+=o.v*d;if(o.y>232&&o.y<285&&Math.abs(o.x-px)<36){pont=Math.max(0,pont+(o.f?-1:1));kiir();return false}return o.y<325});kep();
+  if(pont>=SZIVCEL){vege=true;nyer()}if(!vege)requestAnimationFrame(lep)}
+ kep();requestAnimationFrame(lep)}
+
+// Időutazás
+let iKor=0;
+function ido(m,nyer){const kor=++iKor,g=$("iGrid"),IR=m.kepek,n=IR.length;let i=0,hiba=0;g.innerHTML="";$("iLep").textContent="0 / "+n;$("iHint").textContent="Koppints a képekre időrendben, a legrégebbivel kezdve.";
+ let r;do r=kever([...IR.keys()]);while(r.every((v,q)=>v===q));
+ r.forEach(v=>{const b=document.createElement("button");b.className="pol";b.dataset.v=v;b.setAttribute("aria-label","Fotó");b.innerHTML='<img alt=""><span>?</span><i></i>';b.children[0].src=IR[v].kep;
+  b.onclick=()=>{if(v<i)return;if(v!==i){hiba++;b.classList.add("rossz");setTimeout(()=>b.classList.remove("rossz"),450);$("iHint").textContent="Hm, volt ennél korábbi is.";return}
+   i++;b.classList.add("kesz");b.children[1].textContent=IR[v].felirat||"";b.children[2].textContent=i;$("iLep").textContent=i+" / "+n;$("iHint").textContent=i<n?"Igen! És utána?":hiba?"Meglett a sorrend!":"Elsőre, hiba nélkül!";
+   if(i===n)setTimeout(()=>{if(kor!==iKor)return;[...g.children].sort((a,c)=>a.dataset.v-c.dataset.v).forEach(e=>g.append(e));nyer()},700)};g.append(b)})}
+</script>
+</body>
+</html>

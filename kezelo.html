@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kezelő</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--felt:#2f4a45;--cream:#f6ecd9;--ink:#3b2b26;--red:#c8413b;--line:#3b2b2638}
+*{box-sizing:border-box;margin:0}
+body{background:var(--cream);color:var(--ink);font:500 16px/1.45 Nunito,sans-serif;padding:0 16px 120px}
+main,header{max-width:560px;margin:auto}
+header{padding:26px 0 14px}
+h1{font:700 42px/1 Caveat,cursive}h2{font-size:20px;line-height:1.2}h3{font-size:17px;margin-bottom:10px}a{color:#a9322d;font-weight:700}
+.tabs{position:sticky;top:0;background:var(--cream);display:flex;gap:6px;padding:8px 0;z-index:3;max-width:560px;margin:auto}
+button{font:inherit;font-weight:700;color:inherit;cursor:pointer}
+.tabs button{flex:1;border:0;border-radius:99px;padding:11px 4px;background:#fffaf0}
+.tabs button.on{background:var(--felt);color:#fff}
+section{background:#fffaf0;border-radius:18px;padding:18px;margin-top:14px}
+section>p{margin:4px 0 12px;font-size:15px}
+label{display:block;font-weight:700;font-size:15px;margin-top:12px}
+input,textarea{display:block;width:100%;font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:11px;margin-top:5px;min-height:46px}
+textarea{resize:vertical;min-height:76px}
+:focus-visible{outline:3px solid #2f7a68;outline-offset:2px}
+.u{border-top:2px dashed var(--line);padding:14px 0}
+.sor{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.k{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;min-height:44px;font-size:15px}
+.k.v{color:#a9322d}
+.nagy{width:100%;border:2px dashed var(--red);background:none;color:#a9322d;border-radius:12px;padding:13px;margin-top:8px}
+.racs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kep{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#e9dcc3}
+.kep img,.mini{width:100%;height:100%;object-fit:cover;display:block}
+.kep button{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;border-radius:50%;background:#3b2b26e0;color:#fff;font-size:20px;line-height:1}
+.ures{border:2px dashed #3b2b2660;background:none;border-radius:12px;aspect-ratio:1;font-size:15px;width:100%}
+.mini{width:60px;height:60px;border-radius:9px}
+.ido{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;margin-top:12px}
+.ido label{margin:0}
+#also{position:fixed;left:0;right:0;bottom:0;background:var(--felt);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:4}
+#also div{max-width:560px;margin:auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
+#ment{border:0;border-radius:99px;background:var(--red);color:#fff;padding:13px 26px;min-height:48px;flex:none}
+#ment:disabled{opacity:.5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Kezelő</h1><p>Amit itt mentesz, az jelenik meg az oldalon.</p></header>
+<main id="belep"><section><h2>Összekapcsolás</h2><p>Egyszer kell megadni ezen a telefonon. A kulcs csak ebben a böngészőben tárolódik.</p>
+<label>GitHub felhasználónév<input id="gFel" autocapitalize="none" autocomplete="off"></label>
+<label>Tároló neve<input id="gTar" autocapitalize="none" autocomplete="off"></label>
+<label>Hozzáférési kulcs<input id="gKul" type="password" autocomplete="off"></label>
+<p style="margin-top:12px"><a id="gLink" href="https://github.com/settings/personal-access-tokens/new?name=Neked%20kezelo&expires_in=366&contents=write" target="_blank" rel="noopener">Kulcs készítése a GitHubon</a></p>
+<button class="nagy" id="gGo">Belépés</button><p id="gHiba" role="alert"></p></section></main>
+<div id="app" hidden><nav class="tabs"></nav><main id="lap"></main></div>
+<div id="also" hidden><div><span id="all" role="status"></span><button id="ment">Mentés</button></div></div>
+<input type="file" id="fajl" accept="image/*" hidden>
+<script>
+const $=i=>document.getElementById(i),API="https://api.github.com/repos/";
+const ALAP={nev:"Szia, Szívem!",egyutt:"",elso:"2026-12-24",uzenetek:[],kirako:[],memoria:[],idorend:[],szivfogo:[]};
+let G={},D=null,uj={},elo={},valt=false,ful="uzenet",regi=[];
+const tar="neked-kezelo:"+location.pathname;
+try{G=JSON.parse(localStorage.getItem(tar))||{}}catch{}
+if(!G.f&&location.hostname.endsWith(".github.io")){G.f=location.hostname.split(".")[0];G.t=location.pathname.split("/")[1]||""}
+$("gFel").value=G.f||"";$("gTar").value=G.t||"";
+async function gh(ut,opt={}){let r;try{r=await fetch(API+encodeURIComponent(G.f)+"/"+encodeURIComponent(G.t)+ut,{cache:"no-store",...opt,headers:{Authorization:"Bearer "+G.k,Accept:"application/vnd.github+json"},body:opt.body&&JSON.stringify(opt.body)})}catch{throw Error("Nincs kapcsolat. Nézd meg az internetet, és próbáld újra.")}
+ if(!r.ok){const e=Error(r.status===401?"A kulcs hibás vagy lejárt.":r.status===404?"Nem találom a tárolót, vagy a kulcs nem ehhez tartozik.":r.status===403?"A kulcsnak nincs írási joga (Contents: Read and write).":"GitHub hiba: "+r.status);e.st=r.status;throw e}return r.json()}
+const kepek=d=>[...d.uzenetek.map(u=>u.foto),...d.kirako.map(m=>m.kep),...d.memoria.flatMap(m=>m.kepek),...d.idorend.flatMap(m=>m.kepek.map(x=>x.kep))].filter(Boolean);
+async function belep(){const r=await gh("");G.ag=r.default_branch;let d={};
+ try{const f=await gh("/contents/adatok.json?ref="+encodeURIComponent(G.ag));d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g,"")),c=>c.charCodeAt(0))))}catch(e){if(e.st!==404)throw e}
+ D={...structuredClone(ALAP),...d};regi=kepek(D);
+ try{localStorage.setItem(tar,JSON.stringify(G))}catch{}
+ $("belep").hidden=true;$("app").hidden=$("also").hidden=false;allapot("Minden mentve");rajz()}
+$("gGo").onclick=async()=>{G={f:$("gFel").value.trim(),t:$("gTar").value.trim(),k:$("gKul").value.trim()||G.k};$("gHiba").textContent="Kapcsolódás…";try{await belep()}catch(e){$("gHiba").textContent=e.message}};
+if(G.k)belep().catch(e=>$("gHiba").textContent=e.message);
+const allapot=t=>$("all").textContent=t;
+function modosult(){valt=true;$("ment").disabled=false;allapot("Van mentetlen módosítás")}
+addEventListener("beforeunload",e=>{if(valt)e.preventDefault()});
+
+// Kép: kicsinyítés 1200 képpontra. Az újrarajzolás a helyadatot is eltávolítja a fotóból.
+function kepValaszt(kesz){const f=$("fajl");f.value="";f.onchange=async()=>{const file=f.files[0];if(!file)return;const url=URL.createObjectURL(file),im=new Image();im.src=url;try{await im.decode()}catch{allapot("Ezt a képet nem tudom megnyitni, próbálj másikat.");return}
+ const s=Math.min(1,1200/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=im.naturalWidth*s;c.height=im.naturalHeight*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+ const d=c.toDataURL("image/jpeg",.85),n="kepek/"+Date.now()+".jpg";uj[n]=elo[n]=d;kesz(n);modosult();rajz()};f.click()}
+const el=(t,p={},...g)=>{const e=Object.assign(document.createElement(t),p);e.append(...g);return e};
+const img=(n,c="")=>el("img",{src:elo[n]||n,alt:"",className:c});
+const mezo=(c,o,k,tip="text")=>{const i=el(tip==="area"?"textarea":"input",{value:o[k]||"",oninput:e=>{o[k]=e.target.value;modosult()}});if(tip!=="area")i.type=tip;return el("label",{},c,i)};
+const gomb=(t,f,c="k")=>el("button",{textContent:t,onclick:f,className:c});
+const resz=(c,s,...g)=>el("section",{},el("h2",{textContent:c}),el("p",{textContent:s}),...g);
+function racs(lista,max){const r=el("div",{className:"racs"});lista.forEach((n,i)=>{const b=gomb("×",()=>{lista.splice(i,1);modosult();rajz()},"");b.setAttribute("aria-label","Kép törlése");r.append(el("div",{className:"kep"},img(n),b))});if(lista.length<max)r.append(gomb("+ Kép",()=>kepValaszt(n=>lista.push(n)),"ures"));return r}
+const FUL={uzenet:"Üzenetek",jatek:"Játékok",alap:"Alapok"};
+function rajz(){const t=document.querySelector(".tabs");t.replaceChildren(...Object.entries(FUL).map(([k,v])=>gomb(v,()=>{ful=k;rajz();scrollTo(0,0)},k===ful?"on":"")));const L=$("lap");L.replaceChildren();
+ if(ful==="uzenet"){const s=resz("Napi üzenetek","Sorban, naponta egy látszik. Ha dátumot adsz meg, az az üzenet pont azon a napon jön.");
+  s.append(gomb("+ Új üzenet",()=>{D.uzenetek.push({szoveg:""});modosult();rajz();const a=L.querySelectorAll("textarea");a[a.length-1].focus()},"nagy"));
+  D.uzenetek.forEach((u,i)=>{const m=mezo((i+1)+". üzenet",u,"szoveg","area"),d=mezo("Pontos nap (nem kötelező)",u,"datum","date"),r=el("div",{className:"sor"});
+   if(u.foto)r.append(img(u.foto,"mini"),gomb("Kép törlése",()=>{delete u.foto;modosult();rajz()}));else r.append(gomb("+ Kép",()=>kepValaszt(n=>u.foto=n)));
+   if(i)r.append(gomb("Feljebb",()=>{D.uzenetek.splice(i-1,0,D.uzenetek.splice(i,1)[0]);modosult();rajz()}));
+   r.append(gomb("Törlés",()=>{D.uzenetek.splice(i,1);modosult();rajz()},"k v"));s.append(el("div",{className:"u"},m,d,r))});L.append(s)}
+ if(ful==="jatek"){
+  const jatek=(cim,leiras,id,ures,tart)=>{const s=resz(cim,leiras);D[id].forEach((m,i)=>{const r=el("div",{className:"sor"});if(i)r.append(gomb("Feljebb",()=>{D[id].splice(i-1,0,D[id].splice(i,1)[0]);modosult();rajz()}));r.append(gomb("Menet törlése",()=>{D[id].splice(i,1);modosult();rajz()},"k v"));
+    s.append(el("div",{className:"u"},el("h3",{textContent:(i+1)+". menet"}),...tart(m),mezo("Titkos üzenet a végén",m,"titok","area"),r))});
+   s.append(gomb("+ Új menet",()=>{D[id].push({id:Date.now().toString(36),titok:"",...ures()});modosult();rajz()},"nagy"));L.append(s)};
+  const torol=f=>{const b=gomb("×",()=>{f();modosult();rajz()},"");b.setAttribute("aria-label","Kép törlése");return b};
+  jatek("Kirakó","Menetenként egy kép.","kirako",()=>({}),m=>[el("div",{className:"racs"},m.kep?el("div",{className:"kep"},img(m.kep),torol(()=>delete m.kep)):gomb("+ Kép",()=>kepValaszt(n=>m.kep=n),"ures"))]);
+  jatek("Memória","Menetenként 2–6 kép, mindegyikből pár lesz.","memoria",()=>({kepek:[]}),m=>[racs(m.kepek,6)]);
+  jatek("Időutazás","Menetenként 2–6 kép. Felülről lefelé, a legrégebbi az első.","idorend",()=>({kepek:[]}),m=>[...m.kepek.map((x,i)=>el("div",{className:"ido"},el("div",{className:"kep"},img(x.kep),torol(()=>m.kepek.splice(i,1))),mezo((i+1)+". kép felirata",x,"felirat"))),...(m.kepek.length<6?[gomb("+ Kép",()=>kepValaszt(n=>m.kepek.push({kep:n,felirat:""})),"nagy")]:[])]);
+  jatek("Szívfogó","Kép nem kell hozzá. Menet nélkül is játszható.","szivfogo",()=>({cel:12}),m=>[mezo("Hány szívet kell elkapni",m,"cel","number")])}
+ if(ful==="alap")L.append(resz("Alapok","Ezek az oldal tetején és alján látszanak.",mezo("Megszólítás",D,"nev"),mezo("Mióta vagytok együtt (üresen nincs számláló)",D,"egyutt","date"),mezo("Az első üzenet napja",D,"elso","date")),resz("Kapcsolat","Ezen a telefonon törli a kulcsot. A feltöltött tartalom megmarad.",gomb("Kijelentkezés",()=>{try{localStorage.removeItem(tar)}catch{}valt=false;location.reload()})))}
+
+// Mentés: egyetlen commit az új képekkel és az adatok.json fájllal
+$("ment").disabled=true;
+$("ment").onclick=async()=>{
+ if(!D.elso){ful="alap";rajz();allapot("Add meg az első üzenet napját.");return}
+ if(D.uzenetek.some(u=>!u.szoveg.trim())){ful="uzenet";rajz();allapot("Van egy üres üzenet. Írd meg vagy töröld.");return}
+ if(!D.uzenetek.some(u=>!u.datum)){ful="uzenet";rajz();allapot("Kell legalább egy dátum nélküli üzenet.");return}
+ for(const [id,nev,jo] of [["kirako","Kirakó",m=>m.kep],["memoria","Memória",m=>m.kepek.length>1],["idorend","Időutazás",m=>m.kepek.length>1],["szivfogo","Szívfogó",m=>+m.cel>0]]){const i=D[id].findIndex(m=>!jo(m));if(i>=0){ful="jatek";rajz();allapot(nev+", "+(i+1)+". menet: "+(id==="szivfogo"?"adj meg egy számot.":id==="kirako"?"hiányzik a kép.":"legalább 2 kép kell."));return}}
+ const m=structuredClone(D);m.uzenetek.forEach(u=>{if(!u.datum)delete u.datum});
+ $("ment").disabled=true;$("app").inert=true;try{const most=kepek(m),fa=[];let i=0;const kell=Object.keys(uj).filter(n=>most.includes(n));
+  for(const n of kell){allapot("Kép feltöltése: "+(++i)+" / "+kell.length);const b=await gh("/git/blobs",{method:"POST",body:{content:uj[n].split(",")[1],encoding:"base64"}});fa.push({path:n,mode:"100644",type:"blob",sha:b.sha})}
+  allapot("Mentés…");regi.filter(n=>!most.includes(n)).forEach(n=>fa.push({path:n,mode:"100644",type:"blob",sha:null}));
+  fa.push({path:"adatok.json",mode:"100644",type:"blob",content:JSON.stringify(m,null,1)});
+  const ag=encodeURIComponent(G.ag),fej=(await gh("/git/ref/heads/"+ag)).object.sha,alap=(await gh("/git/commits/"+fej)).tree.sha;
+  const t=await gh("/git/trees",{method:"POST",body:{base_tree:alap,tree:fa}}),c=await gh("/git/commits",{method:"POST",body:{message:"Tartalom frissítése",tree:t.sha,parents:[fej]}});
+  await gh("/git/refs/heads/"+ag,{method:"PATCH",body:{sha:c.sha}});
+  uj={};regi=most;valt=false;allapot("Mentve. Pár perc, és kint van.")}
+ catch(e){$("ment").disabled=false;allapot(e.message)}$("app").inert=false};
+</script>
+</body>
+</html>
