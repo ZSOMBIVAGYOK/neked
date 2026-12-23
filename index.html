@@ -112,8 +112,10 @@ function go(id){document.querySelectorAll("main").forEach(m=>m.classList.toggle(
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 const nyert=(e,t)=>{e.firstElementChild.textContent=t;e.classList.add("on");e.scrollIntoView({block:"nearest",behavior:"smooth"})};
 
+// Hányadik sima üzenet jön: az időzített napok nem fogyasztanak a sorból
+const hanyadik=(nap_,elso,uz)=>Math.max(0,nap_-nap(elso)-new Set(uz.filter(u=>u.datum&&nap(u.datum)>=nap(elso)&&nap(u.datum)<nap_).map(u=>u.datum)).size);
 // Mai üzenet: a mai dátumra időzített nyer, különben a többi sorban
-function mai(){const sima=D.uzenetek.filter(u=>!u.datum),sor=Math.max(0,ma-nap(D.elso)),u=D.uzenetek.find(u=>u.datum===maiISO)||sima[sor%sima.length]||{szoveg:"Szeretlek."};
+function mai(){const sima=D.uzenetek.filter(u=>!u.datum),sor=hanyadik(ma,D.elso,D.uzenetek),u=D.uzenetek.find(u=>u.datum===maiISO)||sima[sor%sima.length]||{szoveg:"Szeretlek."};
 $("hello").textContent=D.nev;$("msg").textContent=u.szoveg;
 $("date").textContent=most.toLocaleDateString("hu-HU",{month:"long",day:"numeric",weekday:"long"});
 if(D.egyutt)$("count").innerHTML="<b>"+(ma-nap(D.egyutt))+" napja</b> vagyunk együtt";
@@ -121,6 +123,8 @@ if(u.foto){$("photo").onload=()=>$("photo").style.display="block";$("photo").src
 $("heart").onclick=()=>{$("ma").classList.add("open");$("hint").textContent="Holnap új üzenet vár"};
 (async()=>{const tar="neked:"+location.pathname;try{const r=await fetch("adatok.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();D={...D,kirako:[],memoria:[],idorend:[],szivfogo:[],...d};try{localStorage.setItem(tar,JSON.stringify(D))}catch{}}
  catch{try{D=JSON.parse(localStorage.getItem(tar))||D}catch{}}mai();menu()})();
+// Ha nyitva maradt az oldal és közben új nap lett, frissül
+document.addEventListener("visibilitychange",()=>{const n=new Date();if(!document.hidden&&n.toDateString()!==most.toDateString())location.reload()});
 
 // ---- Menetek: minden játékból akárhány készülhet, és bármelyik újrajátszható ----
 const MINTA={kirako:[{id:"a",kep:mintaTaj,titok:"Összeraktad! Ezt a napot bármikor újraélném veled."},{id:"b",kep:mintak[5],titok:"Ez is megvan! Ügyes vagy."}],
