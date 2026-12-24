@@ -27,8 +27,9 @@ main{min-height:100svh;max-width:430px;margin:auto;padding:calc(var(--st) + 20px
 main.on{display:flex}
 h1{font:700 44px/1.1 Caveat,cursive}
 h2{font:700 38px/1.1 Caveat,cursive}
-nav{position:fixed;left:50%;bottom:calc(var(--sb)*.6 + 14px);transform:translateX(-50%);display:flex;background:var(--cream);border-radius:99px;padding:5px;box-shadow:0 8px 20px #0006;z-index:5}
-nav button{border:0;background:none;color:var(--ink);font-weight:700;font-size:15.5px;padding:12px 12px;border-radius:99px;white-space:nowrap}
+nav{position:fixed;left:50%;bottom:calc(var(--sb)*.6 + 12px);transform:translateX(-50%);width:min(calc(100% - 24px),410px);display:flex;background:var(--cream);border-radius:26px;padding:5px;box-shadow:0 8px 20px #0006;z-index:5}
+nav button{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-weight:700;font-size:12px;line-height:1.2;padding:8px 0 7px;border-radius:21px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 nav button.on{background:var(--red);color:#fff}
 #heart{background:none;border:0;width:min(66vw,34svh,280px);animation:beat 1.6s ease-in-out infinite}
 #heart svg{width:100%;display:block;filter:drop-shadow(0 12px 14px #0006)}
@@ -87,7 +88,7 @@ nav[hidden]{display:none}
 .ev{border:4px solid var(--cream);background:var(--cream);color:var(--ink);border-radius:14px;padding:11px;font-weight:700;font-size:20px}.ev.jo{background:#6fbf8a}
 .cel{width:38%}
 .ered{font:700 16px/1.4 Nunito,sans-serif;color:var(--red2);margin-bottom:8px}
-#jatekok{gap:12px}#tar,#bolt{justify-content:flex-start}
+#jatekok{gap:12px}#tervek,#tar,#bolt{justify-content:flex-start}
 .sz{width:1em;height:.92em;color:#e2574f;vertical-align:-.08em;margin-right:.3em}
 .egy{display:inline-flex;align-items:center;background:var(--cream);color:var(--ink);font-weight:700;font-size:20px;border-radius:99px;padding:7px 18px}
 .aru{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;width:100%;text-align:left;background:var(--cream);color:var(--ink);border-radius:20px;padding:12px;box-shadow:0 8px 16px #0004}
@@ -105,6 +106,7 @@ button.lev{display:flex;align-items:center;gap:14px;background:var(--red);color:
 .win{display:none;scroll-margin-bottom:90px}.win.on{display:block;animation:pop .5s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="terv.css?v=1">
 </head>
 <body>
 <main id="ma" class="on">
@@ -128,8 +130,11 @@ button.lev{display:flex;align-items:center;gap:14px;background:var(--red);color:
 
 <main id="tar"><h1>Üzenettár</h1><p id="tarHint"></p><div id="lista"></div></main>
 
-<nav><button data-go="ma" class="on">Ma</button><button data-go="jatekok">Játékok</button><button data-go="tar">Üzenettár</button><button data-go="bolt">Beváltás</button></nav>
+<main id="tervek"><div class="terv" id="tervHely"></div></main>
 
+<nav><button data-go="ma" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C5 15 2 11.500 2 7.500a5 5 0 0 1 10-1.500 5 5 0 0 1 10 1.500c0 4-3 7.500-10 12.500Z"/></svg>Ma</button><button data-go="jatekok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7c-1-4 5-4 4 0h7v6c-4-1-4 5 0 4v5H3Z"/></svg>Játékok</button><button data-go="tervek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4ZM4 10.500h16M8 3v5M16 3v5"/><path d="M12 18.500c-2-1.500-3-2.300-3-3.500a1.500 1.500 0 0 1 3-.4 1.500 1.500 0 0 1 3 .4c0 1.200-1 2-3 3.500Z"/></svg>Terveink</button><button data-go="tar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3ZM3.500 6l8.500 7 8.500-7"/></svg>Üzenetek</button><button data-go="bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4ZM3 6h18v4H3ZM12 6v14M12 6C8 6 7 2 9.500 2S12 6 12 6s0-4 2.500-4S16 6 12 6"/></svg>Beváltás</button></nav>
+
+<script src="terv.js?v=1"></script>
 <script>
 /* Minden szöveg és kép a kezelo.html oldalon szerkeszthető, és az adatok.json fájlba kerül. */
 let D={nev:"Szia, Szívem!",egyutt:"",elso:"2026-12-24",uzenetek:[],keptar:[],titkok:[],bolt:[]};
@@ -149,7 +154,7 @@ const elobb=(a,b)=>{for(const k of["ev","ho","nap"]){if(!a[k]||!b[k])return 0;if
 const HO=["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
 const mikorVolt=x=>x.ev+"."+(x.ho?" "+HO[x.ho-1]:"")+(x.ho&&x.nap?" "+(+x.nap)+".":"");
 let kor=0;
-function go(id){kor++;document.querySelectorAll("main").forEach(m=>m.classList.toggle("on",m.id===id));const f=id==="jatek"?"jatekok":id;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===f));document.querySelector("nav").hidden=id==="jatek";scrollTo(0,0);if(id==="tar")tarRajz();if(id==="bolt")boltRajz()}
+function go(id){kor++;document.querySelectorAll("main").forEach(m=>m.classList.toggle("on",m.id===id));const f=id==="jatek"?"jatekok":id;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===f));document.querySelector("nav").hidden=id==="jatek";scrollTo(0,0);if(id==="tar")tarRajz();if(id==="bolt")boltRajz();if(id==="tervek")Terv.mutat($("tervHely"));else Terv.rejt()}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 
 // ---- Közös haladás: minden eszközön ugyanaz. Csak szívek, beváltások és megnyitott napok kerülnek ide. ----
@@ -162,7 +167,7 @@ const egyenleg=()=>{const a=allapot();return Object.values(a.szivek||{}).reduce(
 function kiir(){document.querySelectorAll("[data-egy]").forEach(e=>e.innerHTML=SZ+egyenleg())}
 function rogzit(o){Object.assign(VAR,o);ir("var",VAR);kiir();return feltolt()}
 function feltolt(){if(kuld)return kuld;const p=(async()=>{try{while(Object.keys(VAR).length){const most={...VAR},v=await fetch(ADATBAZIS+".json",{method:"PATCH",body:JSON.stringify(most),keepalive:true});if(!v.ok)return false;for(const u in most){const[x,y]=u.split("/");(H[x]??={})[y]=most[u];delete VAR[u]}ir("var",VAR);ir("halad",H)}return true}catch{return false}})();kuld=p;p.then(()=>{if(kuld===p)kuld=null});return p}
-async function letolt(){await feltolt();try{const v=await fetch(ADATBAZIS+".json",{cache:"no-store"});if(!v.ok)return;H=await v.json()||{};ir("halad",H);kiir();if($("tar").classList.contains("on"))tarRajz();if($("bolt").classList.contains("on")&&!biztos)boltRajz($("bHint").textContent.startsWith("Beváltottad")?$("bHint").textContent:"")}catch{}}
+async function letolt(){await feltolt();try{const uj={};await Promise.all(["szivek","bevalt","nyitott"].map(async a=>{const v=await fetch(ADATBAZIS+"/"+a+".json",{cache:"no-store"});if(!v.ok)throw 0;uj[a]=await v.json()||{}}));H=uj;ir("halad",H);kiir();if($("tar").classList.contains("on"))tarRajz();if($("bolt").classList.contains("on")&&!biztos)boltRajz($("bHint").textContent.startsWith("Beváltottad")?$("bHint").textContent:"")}catch{}}
 const azon=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 addEventListener("online",letolt);
 
@@ -277,7 +282,10 @@ function csik(ter,nyer){const N=8,x=egyKep(),g=el("div",{className:"csikok"});le
  g.onpointermove=e=>{if(!fog||e.pointerId!==fog.id)return;const y=Math.max(-fog.h*.3,Math.min(fog.h*(N-.7),e.clientY-g.getBoundingClientRect().top-g.clientTop-fog.el)),uj=Math.max(0,Math.min(N-1,Math.round(y/fog.h))),i=r.indexOf(fog.v);fog.b.style.top=y+"px";if(uj!==i){r.splice(i,1);r.splice(uj,0,fog.v);rajz()}};
  g.onpointerup=g.onpointercancel=e=>{if(!fog||e.pointerId!==fog.id)return;const{b,v,ind}=fog;fog=null;b.classList.remove("fog");if(r.indexOf(v)!==ind)lep++;rajz();if(r.every((v,i)=>v===i)){vege=true;g.classList.add("kesz");nyer(lep+" húzásból megvan",lep<=N?2:lep<=N+4?1:0)}};rajz()}
 
-(async()=>{try{const v=await fetch("adatok.json?t="+Date.now(),{cache:"no-store"});if(!v.ok)throw 0;D={...D,...atalakit(await v.json())};ir("adat",D)}catch{D=olvas("adat",D)}if(!Array.isArray(D.bolt))D.bolt=[];mai();menu();kiir();letolt()})();
+(async()=>{try{const v=await fetch("adatok.json?t="+Date.now(),{cache:"no-store"});if(!v.ok)throw 0;D={...D,...atalakit(await v.json())};ir("adat",D)}catch{D=olvas("adat",D)}if(!Array.isArray(D.bolt))D.bolt=[];mai();menu();kiir();letolt();
+ // A közös programok képei is bekerülnek a játékokba
+ const alap=D.keptar;let kor2=0;const emlek=async()=>{const k=++kor2,e=await Terv.emlekek();if(k!==kor2)return;D.keptar=[...alap,...e];if(!$("jatek").classList.contains("on"))menu()};
+ try{await Terv.init({en:"b",cim:true,hely:$("tervHely"),egyutt:()=>D.egyutt,valtozott:emlek});emlek();await Terv.frissit();if($("tervek").classList.contains("on"))Terv.mutat()}catch{}})();
 // Ha nyitva maradt az oldal és közben új nap lett, frissül
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(new Date().toDateString()!==most.toDateString())location.reload();else letolt()});
 </script>
