@@ -50,10 +50,10 @@ textarea{resize:vertical;min-height:76px}
 details{margin:12px 0;border:1.5px solid var(--line);border-radius:12px;padding:4px 14px}summary{font-weight:700;padding:10px 0;cursor:pointer}details[open]{padding-bottom:14px}
 [hidden]{display:none!important}
 </style>
-<link rel="stylesheet" href="terv.css?v=1">
+<link rel="stylesheet" href="terv.css?v=2">
 </head>
 <body>
-<header><h1>Kezelő</h1><p>Amit itt mentesz, az jelenik meg az oldalon. <small>7. változat</small></p></header>
+<header><h1>Kezelő</h1><p>Amit itt mentesz, az jelenik meg az oldalon. <small>8. változat</small></p></header>
 <main id="varj" hidden><section><h2 id="vCim">Belépés…</h2><p id="vHiba" role="alert"></p><button class="nagy" id="vUjra" hidden>Újra</button><button class="nagy" id="vMas" hidden>Másik kulcs megadása</button></section></main>
 <main id="belep"><section><h2>Belépés</h2><p>Ezen a telefonon csak egyszer kell. Ha az iPhone felajánlja a jelszó mentését, fogadd el, és legközelebb Face ID-vel is beléphetsz.</p>
 <form id="urlap"><label>GitHub felhasználónév<input id="gFel" name="username" autocapitalize="none" autocomplete="username" required></label>
@@ -64,7 +64,7 @@ details{margin:12px 0;border:1.5px solid var(--line);border-radius:12px;padding:
 <div id="app" hidden><nav class="tabs"></nav><main id="lap"></main></div>
 <div id="also" hidden><div><span id="all" role="status"></span><button id="ment">Mentés</button></div></div>
 <input type="file" id="fajl" accept="image/*" hidden>
-<script src="terv.js?v=1"></script>
+<script src="terv.js?v=2"></script>
 <script>
 const $=i=>document.getElementById(i),API="https://api.github.com/repos/";
 const ALAP={nev:"Szia, Szívem!",egyutt:"",elso:"2026-12-24",uzenetek:[],keptar:[],titkok:[],bolt:[]};
@@ -160,7 +160,7 @@ function rajz(){const t=document.querySelector(".tabs");t.replaceChildren(...Obj
   const tolt=async()=>{try{const[sz_,be_]=await Promise.all([fb("/szivek"),fb("/bevalt")]),a={szivek:sz_||{},bevalt:be_||{}},be=Object.entries(a.bevalt||{}).sort((x,y)=>y[1].ido-x[1].ido),ossz=Object.values(a.szivek||{}).reduce((q,x)=>q+(+x.n||0),0),kolt=be.reduce((q,[,x])=>q+(+x.ar||0),0);
    ki.replaceChildren(el("p",{id:"egyen",textContent:"Most "+(ossz-kolt)+" szíve van. Összesen "+ossz+" szívet gyűjtött, "+Object.keys(a.szivek||{}).length+" játékból."}),...(be.length?be.map(([id,x])=>el("div",{className:"u"},el("strong",{textContent:x.nev}),el("p",{textContent:new Date(x.ido).toLocaleString("hu-HU",{month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"})+", "+x.ar+" szív"}),gomb(x.kesz?"✓ Megkapta":"Megjelölöm: megkapta",async()=>{try{await fb("/bevalt/"+id,{method:"PATCH",body:JSON.stringify({kesz:x.kesz?null:true})})}catch(e){allapot(e.message)}tolt()}))):[el("p",{textContent:"Még nem váltott be semmit."})]));
    let b2=false;const nb=gomb("Haladás nullázása",async()=>{if(!b2){b2=true;nb.textContent="Biztos? Minden szív és beváltás törlődik";return}try{await fb("",{method:"PATCH",body:JSON.stringify({szivek:null,bevalt:null,nyitott:null})});allapot("Nullázva.")}catch(e){allapot(e.message)}tolt()},"k v");nb.style.marginTop="14px";ki.append(nb)}catch(e){ki.replaceChildren(el("p",{textContent:e.message==="Failed to fetch"||e.message==="Load failed"?"Nem érem el az adatbázist.":e.message}),gomb("Újra",tolt))}};tolt()}
- Terv.rejt();if(ful==="terv"){const h=el("div",{className:"terv"}),lk=Terv.link();L.append(el("section",{id:"tervKeret"},h));if(lk){const b=gomb("Az ő titkos linkjének másolása",async()=>{try{await navigator.clipboard.writeText(lk);b.textContent="Kimásolva, ezt írd az NFC-re"}catch{prompt("Másold ki:",lk)}});L.append(el("section",{},el("h2",{textContent:"Titkos link"}),el("p",{textContent:"Ezzel nyílik meg nála is a Terveink fül. A tervek azonnal mentődnek, a Mentés gomb nem kell hozzájuk."}),b))}Terv.mutat(h)}
+ Terv.rejt();if(ful==="terv"){const h=el("div",{className:"terv"});L.append(el("section",{id:"tervKeret"},h));Terv.mutat(h)}
  if(ful==="alap")L.append(resz("Alapok","Ezek az oldal tetején és alján látszanak.",mezo("Megszólítás",D,"nev"),mezo("Mióta vagytok együtt (üresen nincs számláló)",D,"egyutt","date"),mezo("Az első üzenet napja",D,"elso","date")),resz("Kapcsolat","Ezen a telefonon törli a kulcsot. A feltöltött tartalom megmarad.",gomb("Kijelentkezés",()=>{try{localStorage.removeItem(tar)}catch{}valt=false;location.reload()})))}
 
 // Mentés: egyetlen commit az új képekkel és az adatok.json fájllal

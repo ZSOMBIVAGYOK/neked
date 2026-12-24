@@ -1,5 +1,5 @@
-/* Terveink: közös programok, utak, ötletek. A tartalom a telefonon titkosítódik (AES-GCM),
-   a kulcs csak a titkos linkben van (#k=...), az adatbázisba olvashatatlan szöveg kerül. */
+/* Terveink: közös programok, utak, ötletek. A kulcs itt van a nyilvános kódban, ezért a tervek
+   nem titkosak: aki megkeresi, el tudja olvasni őket. */
 window.Terv=(()=>{
 const DB="https://neked-42b2a-default-rtdb.europe-west1.firebasedatabase.app/neked";
 const el=(t,p={},...g)=>{const e=Object.assign(document.createElement(t),p);e.append(...g.filter(x=>x!=null&&x!==false));return e};
@@ -18,21 +18,20 @@ const n2=s=>{const[y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)/864e
 const ma=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
 const azon=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const datumSz=(n,nap=true)=>{const d=new Date(n*864e5),y=d.getUTCFullYear();return(y!==new Date().getFullYear()?y+". ":"")+HO[d.getUTCMonth()]+" "+d.getUTCDate()+"."+(nap?", "+NA[d.getUTCDay()]:"")};
-let C,titok="",kulcs=null,T={},nyers={},hol="kozelgo",nyit=null,szur="",honap=null,valasztott=null,uzi="",ora=null,rosszKulcs=false,betoltve=false,urlapon=false;
-const TAR="neked-terv-kulcs",GYT="neked-terv-adat";
+let C,kulcs=null,T={},nyers={},hol="kozelgo",nyit=null,szur="",honap=null,valasztott=null,uzi="",ora=null,betoltve=false,urlapon=false;
+const KULCS="OOWrikJlQB6FOnWyZ6tHyNOh",GYT="neked-terv-adat";
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
 
 // ---- titkosítás ----
 const b64=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const kulcsBol=s=>{const m=/(?:^|[#&])k=([\w-]{20,})/.exec(s)||/^\s*([\w-]{20,})\s*$/.exec(s);return m?m[1]:""};
-async function kulcsBe(s){titok=s;kulcs=await crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",new TextEncoder().encode("neked-terv:"+s)),"AES-GCM",false,["encrypt","decrypt"]);ls(TAR,s)}
+async function kulcsBe(s){kulcs=await crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",new TextEncoder().encode("neked-terv:"+s)),"AES-GCM",false,["encrypt","decrypt"])}
 async function zar(u,id){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:new TextEncoder().encode(id)},kulcs,u)),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return b64(o)}
 async function nyitK(s,id){const u=un64(s);return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.subarray(0,12),additionalData:new TextEncoder().encode(id)},kulcs,u.subarray(12)))}
 const kiObj=async(s,id)=>JSON.parse(new TextDecoder().decode(await nyitK(s,id)));
 
 // ---- adatbázis ----
 async function api(u,o){let r;try{r=await fetch(DB+u+".json",{cache:"no-store",...o})}catch{throw Error("Nincs kapcsolat, próbáld újra.")}if(!r.ok)throw Error("Az adatbázis nem engedte ("+r.status+").");return r.json()}
-async function feldolgoz(a){const uj={};let jo=0,rossz=0;for(const[id,s]of Object.entries(a||{})){if(nyers[id]===s&&T[id]){uj[id]=T[id];jo++;continue}try{const x=await kiObj(s,id);if(x&&typeof x.nev==="string"&&TIP[x.tip]){uj[id]={...x,id};jo++}}catch{rossz++}}T=uj;nyers=a||{};rosszKulcs=!jo&&rossz>0}
+async function feldolgoz(a){const uj={};for(const[id,s]of Object.entries(a||{})){if(nyers[id]===s&&T[id]){uj[id]=T[id];continue}try{const x=await kiObj(s,id);if(x&&typeof x.nev==="string"&&TIP[x.tip]){uj[id]={...x,id}}}catch{}}T=uj;nyers=a||{}}
 async function frissit(rajzol=true){if(!kulcs)return;try{const a=await api("/tervek");const valt=JSON.stringify(a||{})!==JSON.stringify(nyers);if(valt||!betoltve){await feldolgoz(a);ls(GYT,JSON.stringify(a||{}));betoltve=true;if(rajzol&&!urlapon)rajz();C.valtozott?.()}betoltve=true}catch(e){if(!betoltve&&rajzol){uzi=e.message;rajz()}}}
 // Mindig a legfrissebb példányt módosítjuk, hogy ne írjuk felül egymást
 async function modosit(id,f){const s=await api("/tervek/"+id);if(!s)throw Error("Ezt a tervet közben törölték.");const x=await kiObj(s,id);f(x);await ment(id,x)}
@@ -73,12 +72,9 @@ async function naptarba(x,n){const t=ics(x,n),f=new File([t],"terv.ics",{type:"t
 
 // ---- nézetek ----
 function rajz(){const H=C.hely;if(!H||!H.isConnected&&H.parentNode===null)return;urlapon=false;const u=el("p",{className:"tuzi",textContent:uzi});u.setAttribute("role","status");uzi="";
- if(!kulcs){H.replaceChildren(...fej(),kulcsKer(u));return}
- if(rosszKulcs){H.replaceChildren(...fej(),el("div",{className:"tk"},el("p",{textContent:"Ez a titkos link nem ehhez az adatbázishoz tartozik. Nyisd meg a jó linket."})),kulcsKer(u));return}
  if(nyit&&(T[nyit]||nyit==="_egyutt"))return reszlet(u);nyit=null;
  H.replaceChildren(...fej(),valto(),u,...(hol==="naptar"?naptar():hol==="otlet"?otletek():lista()))}
 const fej=()=>C.cim?[el("h1",{textContent:"Terveink"})]:[];
-function kulcsKer(u){const i=el("input",{type:"text",placeholder:"https://…#k=…",autocapitalize:"none",autocomplete:"off"});i.setAttribute("aria-label","Titkos link");return el("div",{className:"tk"},el("h3",{textContent:"Titkos link kell hozzá"}),el("p",{textContent:"A terveitek titkosítva vannak. Nyisd meg az oldalt a titkos linkről, vagy illeszd be ide egyszer."}),i,u,g("Megnyitás",async()=>{const k=kulcsBol(i.value);if(!k){u.textContent="Ebben nincs benne a kulcs. A teljes linket illeszd be.";return}await kulcsBe(k);nyers={};T={};betoltve=false;rosszKulcs=false;await frissit(false);rajz()},"tf"))}
 const valto=()=>{const d=el("div",{className:"tseg"});for(const[k,n]of[["kozelgo","Közelgő"],["naptar","Naptár"],["otlet","Ötletek"]]){const b=g(n,()=>{hol=k;rajz()},k===hol?"on":"");b.setAttribute("aria-pressed",k===hol);d.append(b)}return d};
 const ujGomb=(d)=>g("+ Új terv",()=>urlap(null,d),"tuj");
 const megnyit=id=>{nyit=id;rajz();C.hely.scrollIntoView({block:"start"})};
@@ -131,14 +127,10 @@ function urlap(x,dat){urlapon=true;const o=x?structuredClone(x):{tip:szur||"prog
  H.replaceChildren(el("div",{className:"ttop"},g("Mégse",()=>{if(x)nyit=x.id;rajz()},"tv"),el("b",{className:"tnev",textContent:x?"Szerkesztés":"Új terv"})),f,el("p",{className:"tt",textContent:"Dátum nélkül az Ötletek közé kerül."}));C.hely.scrollIntoView({block:"start"})}
 
 return{
- async init(c){C=c;const h=kulcsBol(location.hash),k=h||ls(TAR)||"";
-  // A kezdőképernyős ikon így a titkos linket jegyzi meg, nem a manifest alapcímét
-  if(h)document.querySelector('link[rel="manifest"]')?.remove();
-  if(k){await kulcsBe(k);try{await feldolgoz(JSON.parse(ls(GYT)||"{}"));rosszKulcs=false}catch{}}},
+ async init(c){C=c;await kulcsBe(KULCS);try{await feldolgoz(JSON.parse(ls(GYT)||"{}"))}catch{}},
  mutat(hely){if(hely)C.hely=hely;nyit=null;rajz();frissit();clearInterval(ora);ora=setInterval(()=>{if(!document.hidden&&C.hely.isConnected&&C.hely.offsetParent&&!urlapon&&!C.hely.contains(document.activeElement?.matches?.("input,textarea")?document.activeElement:null))frissit()},15e3)},
  rejt(){clearInterval(ora)},
  frissit:()=>frissit(false),
- link:()=>titok?new URL("./",location.href).href.split("#")[0]+"#k="+titok:"",
  // A megvolt programok képei a játékokhoz, dátummal
  async emlekek(){const ki=[];for(const x of Object.values(T).filter(mult))for(const k of x.emlek||[]){try{const u=await kepUrl(k),[ev,ho,nap]=x.datum.split("-");ki.push({kep:u,felirat:x.nev,ev,ho:String(+ho),nap:String(+nap)})}catch{}}return ki},
  _t:{ics,mind:()=>T}
