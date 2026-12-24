@@ -15,7 +15,7 @@ header{padding:26px 0 14px}
 h1{font:700 42px/1 Caveat,cursive}h2{font-size:20px;line-height:1.2}h3{font-size:17px;margin-bottom:10px}a{color:#a9322d;font-weight:700}
 .tabs{position:sticky;top:0;background:var(--cream);display:flex;gap:6px;padding:8px 0;z-index:3;max-width:560px;margin:auto}
 button{font:inherit;font-weight:700;color:inherit;cursor:pointer}
-.tabs button{font-size:15px;flex:1;border:0;border-radius:99px;padding:11px 4px;background:#fffaf0}
+.tabs button{font-size:14px;flex:1;border:0;border-radius:99px;padding:11px 4px;background:#fffaf0}
 .tabs button.on{background:var(--felt);color:#fff}
 section{background:#fffaf0;border-radius:18px;padding:18px;margin-top:14px}
 section>p{margin:4px 0 12px;font-size:15px}
@@ -34,6 +34,7 @@ textarea{resize:vertical;min-height:76px}
 .mini{width:60px;height:60px;border-radius:9px}
 .kt{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}
 .kt label:first-child{margin-top:0}.dat{display:grid;grid-template-columns:1fr 1.35fr .9fr;gap:8px}.dat label{margin:0}.dat input,.dat select{padding:9px 7px}
+.kep button.ures{position:static;width:100%;height:100%;border-radius:12px;background:none;color:var(--ink);border:2px dashed #3b2b2660;font-size:15px}.pipa{display:flex;align-items:center;gap:10px}.pipa input{width:24px;height:24px;min-height:0;margin:0;flex:none}
 .jel{position:absolute;left:5px;top:5px;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:700 22px/34px Nunito,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
 #also{position:fixed;left:0;right:0;bottom:0;background:var(--felt);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:4}
 #also div{max-width:560px;margin:auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
@@ -44,7 +45,7 @@ details{margin:12px 0;border:1.5px solid var(--line);border-radius:12px;padding:
 </style>
 </head>
 <body>
-<header><h1>Kezelő</h1><p>Amit itt mentesz, az jelenik meg az oldalon. <small>4. változat</small></p></header>
+<header><h1>Kezelő</h1><p>Amit itt mentesz, az jelenik meg az oldalon. <small>5. változat</small></p></header>
 <main id="belep"><section><h2>Összekapcsolás</h2><p>Egyszer kell megadni ezen a telefonon. A kulcs csak ebben a böngészőben tárolódik.</p>
 <label>GitHub felhasználónév<input id="gFel" autocapitalize="none" autocomplete="off"></label>
 <label>Tároló neve<input id="gTar" autocapitalize="none" autocomplete="off"></label>
@@ -56,7 +57,8 @@ details{margin:12px 0;border:1.5px solid var(--line);border-radius:12px;padding:
 <input type="file" id="fajl" accept="image/*" hidden>
 <script>
 const $=i=>document.getElementById(i),API="https://api.github.com/repos/";
-const ALAP={nev:"Szia, Szívem!",egyutt:"",elso:"2026-12-24",uzenetek:[],keptar:[],titkok:[]};
+const ALAP={nev:"Szia, Szívem!",egyutt:"",elso:"2026-12-24",uzenetek:[],keptar:[],titkok:[],bolt:[]};
+const ADATBAZIS="https://neked-42b2a-default-rtdb.europe-west1.firebasedatabase.app/neked";
 // Régi adatformátum (játékonkénti menetek) átalakítása képtárrá
 function atalakit(d){if(d.keptar)return d;const kt=[],ti=[],be=(kep,felirat)=>{if(kep&&!kt.some(x=>x.kep===kep))kt.push({kep,felirat:felirat||""})};
  (d.kirako||[]).forEach(m=>be(m.kep));(d.memoria||[]).forEach(m=>m.kepek.forEach(x=>be(x)));(d.idorend||[]).forEach(m=>m.kepek.forEach(x=>be(x.kep,x.felirat)));
@@ -72,10 +74,10 @@ if(!G.f&&location.hostname.endsWith(".github.io")){G.f=location.hostname.split("
 $("gFel").value=G.f||"";$("gTar").value=G.t||"";
 async function gh(ut,opt={}){let r;try{r=await fetch(API+encodeURIComponent(G.f)+"/"+encodeURIComponent(G.t)+ut,{cache:"no-store",...opt,headers:{Authorization:"Bearer "+G.k,Accept:"application/vnd.github+json"},body:opt.body&&JSON.stringify(opt.body)})}catch{throw Error("Nincs kapcsolat. Nézd meg az internetet, és próbáld újra.")}
  if(!r.ok){const e=Error(r.status===401?"A kulcs hibás vagy lejárt.":r.status===404?"Nem találom a tárolót, vagy a kulcs nem ehhez tartozik.":r.status===403?"A kulcsnak nincs írási joga (Contents: Read and write).":"GitHub hiba: "+r.status);e.st=r.status;throw e}return r.json()}
-const kepek=d=>[...d.uzenetek.map(u=>u.foto),...d.keptar.flatMap(x=>[x.kep,x.kis])].filter(Boolean);
+const kepek=d=>[...d.uzenetek.map(u=>u.foto),...d.keptar.flatMap(x=>[x.kep,x.kis]),...(d.bolt||[]).map(x=>x.kep)].filter(Boolean);
 async function belep(){const r=await gh("");G.ag=r.default_branch;let d={};
  try{const f=await gh("/contents/adatok.json?ref="+encodeURIComponent(G.ag));d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g,"")),c=>c.charCodeAt(0))))}catch(e){if(e.st!==404)throw e}
- D={...structuredClone(ALAP),...atalakit(d)};if(!Array.isArray(D.titkok))D.titkok=[];regi=kepek(D);
+ D={...structuredClone(ALAP),...atalakit(d)};if(!Array.isArray(D.titkok))D.titkok=[];if(!Array.isArray(D.bolt))D.bolt=[];regi=kepek(D);
  try{localStorage.setItem(tar,JSON.stringify(G))}catch{}
  $("belep").hidden=true;$("app").hidden=$("also").hidden=false;allapot("Minden mentve");rajz()}
 $("gGo").onclick=async()=>{G={f:$("gFel").value.trim(),t:$("gTar").value.trim(),k:$("gKul").value.trim()||G.k};$("gHiba").textContent="Kapcsolódás…";try{await belep()}catch(e){$("gHiba").textContent=e.message}};
@@ -105,7 +107,7 @@ const img=(n,c="")=>el("img",{src:elo[n]||n,alt:"",className:c,onerror:e=>{e.tar
 const mezo=(c,o,k,tip="text")=>{const i=el(tip==="area"?"textarea":"input",{value:o[k]||"",oninput:e=>{o[k]=e.target.value;modosult()}});if(tip!=="area")i.type=tip;return el("label",{},c,i)};
 const gomb=(t,f,c="k")=>el("button",{textContent:t,onclick:f,className:c});
 const resz=(c,s,...g)=>el("section",{},el("h2",{textContent:c}),el("p",{textContent:s}),...g);
-const FUL={uzenet:"Üzenetek",kep:"Képtár",titok:"Titkok",alap:"Alapok"};
+const FUL={uzenet:"Üzenetek",kep:"Képtár",titok:"Titkok",bolt:"Bolt",alap:"Alapok"};
 const HO=["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];let csakHiany=false;
 function rajz(){const t=document.querySelector(".tabs");t.replaceChildren(...Object.entries(FUL).map(([k,v])=>gomb(v,()=>{ful=k;rajz();scrollTo(0,0)},k===ful?"on":"")));const L=$("lap");L.replaceChildren();
  if(ful==="uzenet"){const s=resz("Napi üzenetek","Sorban, naponta egy látszik. Ha dátumot adsz meg, az az üzenet pont azon a napon jön. Régi üzenetet ne törölj, mert eltolja a sort.");
@@ -131,6 +133,17 @@ function rajz(){const t=document.querySelector(".tabs");t.replaceChildren(...Obj
  if(ful==="titok"){const s=resz("Titkos üzenetek","Minden játék végén jön egy, véletlenszerűen. Amíg nincs itt semmi, három alapszöveg váltakozik.");s.append(gomb("+ Új titkos üzenet",()=>{D.titkok.push("");modosult();rajz();const a=L.querySelectorAll("textarea");a[a.length-1].focus()},"nagy"));
   const tb=el("textarea",{rows:5,placeholder:"Minden sor egy külön üzenet"});s.append(el("details",{},el("summary",{textContent:"Több egyszerre"}),el("label",{},"Soronként egy üzenet",tb),gomb("Hozzáadás",()=>{const l=tb.value.split("\n").map(x=>x.trim()).filter(Boolean);if(!l.length)return;D.titkok=[...D.titkok.filter(x=>x.trim()),...l];modosult();rajz();allapot(l.length+" üzenet hozzáadva. Nyomd meg a Mentést!")},"nagy")));
   D.titkok.forEach((x,i)=>s.append(el("div",{className:"u"},mezo((i+1)+". titkos üzenet",D.titkok,i,"area"),el("div",{className:"sor"},gomb("Törlés",()=>{D.titkok.splice(i,1);modosult();rajz()},"k v")))));L.append(s)}
+ if(ful==="bolt"){
+  const s=resz("Beváltható dolgok","Ezekre költheti a szíveit. Egy játékért 3–5 szív jár.");s.append(gomb("+ Új jutalom",()=>{D.bolt.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),nev:"",leiras:"",ar:""});modosult();rajz();const a=L.querySelectorAll("[data-nev] input");a[a.length-1].focus()},"nagy"));
+  D.bolt.forEach((x,i)=>{const kp=el("div",{className:"kep"});if(x.kep){const b=gomb("×",()=>{delete x.kep;modosult();rajz()},"");b.setAttribute("aria-label","Kép törlése");kp.append(img(x.kep),b)}else kp.append(gomb("+ Kép",()=>kepValaszt(n=>x.kep=n),"ures"));
+   const nv=mezo("Név",x,"nev");nv.dataset.nev=1;const ar=mezo("Ár szívben",x,"ar","number");ar.querySelector("input").min=1;ar.querySelector("input").inputMode="numeric";
+   const eg=el("input",{type:"checkbox",checked:!!x.egyszer,onchange:e=>{if(e.target.checked)x.egyszer=true;else delete x.egyszer;modosult()}}),r=el("div",{className:"sor"});if(i)r.append(gomb("Feljebb",()=>{D.bolt.splice(i-1,0,D.bolt.splice(i,1)[0]);modosult();rajz()}));r.append(gomb("Törlés",()=>{D.bolt.splice(i,1);modosult();rajz()},"k v"));
+   s.append(el("div",{className:"u kt"},kp,el("div",{},nv,mezo("Leírás",x,"leiras","area"),ar,el("label",{className:"pipa"},eg,"Csak egyszer váltható be"),r)))});L.append(s);
+  const h=resz("Az ő szívei","Ez azonnal mentődik, a Mentés gomb nem kell hozzá."),ki=el("div",{},el("p",{textContent:"Betöltés…"}));h.append(ki);L.append(h);
+  const fb=async(u,o)=>{const v=await fetch(ADATBAZIS+u+".json",{cache:"no-store",...o});if(!v.ok)throw Error(v.status===401?"Az adatbázis nem engedi. Nézd meg a Rules fület a Firebase-ben.":"Adatbázis hiba: "+v.status);return v.json()};
+  const tolt=async()=>{try{const a=await fb("")||{},be=Object.entries(a.bevalt||{}).sort((x,y)=>y[1].ido-x[1].ido),ossz=Object.values(a.szivek||{}).reduce((q,x)=>q+(+x.n||0),0),kolt=be.reduce((q,[,x])=>q+(+x.ar||0),0);
+   ki.replaceChildren(el("p",{id:"egyen",textContent:"Most "+(ossz-kolt)+" szíve van. Összesen "+ossz+" szívet gyűjtött, "+Object.keys(a.szivek||{}).length+" játékból."}),...(be.length?be.map(([id,x])=>el("div",{className:"u"},el("strong",{textContent:x.nev}),el("p",{textContent:new Date(x.ido).toLocaleString("hu-HU",{month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"})+", "+x.ar+" szív"}),gomb(x.kesz?"✓ Megkapta":"Megjelölöm: megkapta",async()=>{try{await fb("/bevalt/"+id,{method:"PATCH",body:JSON.stringify({kesz:x.kesz?null:true})})}catch(e){allapot(e.message)}tolt()}))):[el("p",{textContent:"Még nem váltott be semmit."})]));
+   let b2=false;const nb=gomb("Haladás nullázása",async()=>{if(!b2){b2=true;nb.textContent="Biztos? Minden szív és beváltás törlődik";return}try{await fb("",{method:"DELETE"});allapot("Nullázva.")}catch(e){allapot(e.message)}tolt()},"k v");nb.style.marginTop="14px";ki.append(nb)}catch(e){ki.replaceChildren(el("p",{textContent:e.message==="Failed to fetch"||e.message==="Load failed"?"Nem érem el az adatbázist.":e.message}),gomb("Újra",tolt))}};tolt()}
  if(ful==="alap")L.append(resz("Alapok","Ezek az oldal tetején és alján látszanak.",mezo("Megszólítás",D,"nev"),mezo("Mióta vagytok együtt (üresen nincs számláló)",D,"egyutt","date"),mezo("Az első üzenet napja",D,"elso","date")),resz("Kapcsolat","Ezen a telefonon törli a kulcsot. A feltöltött tartalom megmarad.",gomb("Kijelentkezés",()=>{try{localStorage.removeItem(tar)}catch{}valt=false;location.reload()})))}
 
 // Mentés: egyetlen commit az új képekkel és az adatok.json fájllal
@@ -138,7 +151,7 @@ $("ment").disabled=true;
 $("ment").onclick=async()=>{
  if(!D.elso){ful="alap";rajz();allapot("Add meg az első üzenet napját.");return}
  if(D.uzenetek.some(u=>!u.szoveg.trim())){ful="uzenet";rajz();allapot("Van egy üres üzenet. Írd meg vagy töröld.");return}
- const m=structuredClone(D);m.uzenetek.forEach(u=>{if(!u.datum)delete u.datum});m.titkok=m.titkok.map(x=>x.trim()).filter(Boolean);
+ const m=structuredClone(D);m.uzenetek.forEach(u=>{if(!u.datum)delete u.datum});m.titkok=m.titkok.map(x=>x.trim()).filter(Boolean);m.bolt.forEach(x=>x.ar=Math.max(0,Math.round(+x.ar||0)));
  $("ment").disabled=true;$("app").inert=true;try{const most=kepek(m),fa=[];let i=0;const kell=Object.keys(uj).filter(n=>most.includes(n));
   for(const n of kell){allapot("Kép feltöltése: "+(++i)+" / "+kell.length);const b=await gh("/git/blobs",{method:"POST",body:{content:uj[n].split(",")[1],encoding:"base64"}});fa.push({path:n,mode:"100644",type:"blob",sha:b.sha})}
   allapot("Mentés…");regi.filter(n=>!most.includes(n)).forEach(n=>fa.push({path:n,mode:"100644",type:"blob",sha:null}));
@@ -147,7 +160,7 @@ $("ment").onclick=async()=>{
   for(let p=0;;p++){try{const fej=(await gh("/git/ref/heads/"+ag)).object.sha,alap=(await gh("/git/commits/"+fej)).tree.sha;
    const t=await gh("/git/trees",{method:"POST",body:{base_tree:alap,tree:fa}}),c=await gh("/git/commits",{method:"POST",body:{message:"Tartalom frissítése",tree:t.sha,parents:[fej]}});
    await gh("/git/refs/heads/"+ag,{method:"PATCH",body:{sha:c.sha}});break}catch(e){if(p>1||![409,422].includes(e.st))throw e;await new Promise(r=>setTimeout(r,1500))}}
-  uj={};regi=most;valt=false;const h=D.keptar.filter(x=>!evJo(x)).length;allapot("Mentve. Pár perc, és kint van."+(h?" "+h+" képhez még hiányzik az év.":""))}
+  uj={};regi=most;valt=false;const h=D.keptar.filter(x=>!evJo(x)).length;allapot("Mentve. Pár perc, és kint van."+(h?" "+h+" képhez még hiányzik az év.":"")+(D.bolt.some(x=>!x.nev||!(+x.ar>0))?" Van jutalom név vagy ár nélkül, az nem látszik.":""))}
  catch(e){$("ment").disabled=false;allapot(e.message)}$("app").inert=false};
 </script>
 </body>
