@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Kezelő</title>
+<meta name="theme-color" content="#f6ecd9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kezelő">
+<link rel="manifest" href="kezelo.webmanifest">
+<link rel="icon" href="ikon/kezelo-192.png">
+<link rel="apple-touch-icon" href="ikon/kezelo-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--felt:#2f4a45;--cream:#f6ecd9;--ink:#3b2b26;--red:#c8413b;--line:#3b2b2638}
@@ -45,13 +52,14 @@ details{margin:12px 0;border:1.5px solid var(--line);border-radius:12px;padding:
 </style>
 </head>
 <body>
-<header><h1>Kezelő</h1><p>Amit itt mentesz, az jelenik meg az oldalon. <small>5. változat</small></p></header>
-<main id="belep"><section><h2>Összekapcsolás</h2><p>Egyszer kell megadni ezen a telefonon. A kulcs csak ebben a böngészőben tárolódik.</p>
-<label>GitHub felhasználónév<input id="gFel" autocapitalize="none" autocomplete="off"></label>
-<label>Tároló neve<input id="gTar" autocapitalize="none" autocomplete="off"></label>
-<label>Hozzáférési kulcs<input id="gKul" type="password" autocomplete="off"></label>
-<p style="margin-top:12px"><a id="gLink" href="https://github.com/settings/personal-access-tokens/new?name=Neked%20kezelo&expires_in=366&contents=write" target="_blank" rel="noopener">Kulcs készítése a GitHubon</a></p>
-<button class="nagy" id="gGo">Belépés</button><p id="gHiba" role="alert"></p></section></main>
+<header><h1>Kezelő</h1><p>Amit itt mentesz, az jelenik meg az oldalon. <small>6. változat</small></p></header>
+<main id="varj" hidden><section><h2 id="vCim">Belépés…</h2><p id="vHiba" role="alert"></p><button class="nagy" id="vUjra" hidden>Újra</button><button class="nagy" id="vMas" hidden>Másik kulcs megadása</button></section></main>
+<main id="belep"><section><h2>Belépés</h2><p>Ezen a telefonon csak egyszer kell. Ha az iPhone felajánlja a jelszó mentését, fogadd el, és legközelebb Face ID-vel is beléphetsz.</p>
+<form id="urlap"><label>GitHub felhasználónév<input id="gFel" name="username" autocapitalize="none" autocomplete="username" required></label>
+<label id="tarSor">Tároló neve<input id="gTar" autocapitalize="none" autocomplete="off" required></label>
+<label>Hozzáférési kulcs<input id="gKul" name="password" type="password" autocomplete="current-password" required></label>
+<button class="nagy" id="gGo">Belépés</button></form><p id="gHiba" role="alert"></p>
+<p style="margin-top:12px"><a id="gLink" href="https://github.com/settings/personal-access-tokens/new?name=Neked%20kezelo&expires_in=366&contents=write" target="_blank" rel="noopener">Nincs meg a kulcs? Új készítése a GitHubon</a></p></section></main>
 <div id="app" hidden><nav class="tabs"></nav><main id="lap"></main></div>
 <div id="also" hidden><div><span id="all" role="status"></span><button id="ment">Mentés</button></div></div>
 <input type="file" id="fajl" accept="image/*" hidden>
@@ -71,7 +79,7 @@ let G={},D=null,uj={},elo={},valt=false,ful="uzenet",regi=[];
 const tar="neked-kezelo:"+location.pathname;
 try{G=JSON.parse(localStorage.getItem(tar))||{}}catch{}
 if(!G.f&&location.hostname.endsWith(".github.io")){G.f=location.hostname.split(".")[0];G.t=location.pathname.split("/")[1]||""}
-$("gFel").value=G.f||"";$("gTar").value=G.t||"";
+$("gFel").value=G.f||"";$("gTar").value=G.t||"";$("tarSor").hidden=!!G.t;
 async function gh(ut,opt={}){let r;try{r=await fetch(API+encodeURIComponent(G.f)+"/"+encodeURIComponent(G.t)+ut,{cache:"no-store",...opt,headers:{Authorization:"Bearer "+G.k,Accept:"application/vnd.github+json"},body:opt.body&&JSON.stringify(opt.body)})}catch{throw Error("Nincs kapcsolat. Nézd meg az internetet, és próbáld újra.")}
  if(!r.ok){const e=Error(r.status===401?"A kulcs hibás vagy lejárt.":r.status===404?"Nem találom a tárolót, vagy a kulcs nem ehhez tartozik.":r.status===403?"A kulcsnak nincs írási joga (Contents: Read and write).":"GitHub hiba: "+r.status);e.st=r.status;throw e}return r.json()}
 const kepek=d=>[...d.uzenetek.map(u=>u.foto),...d.keptar.flatMap(x=>[x.kep,x.kis]),...(d.bolt||[]).map(x=>x.kep)].filter(Boolean);
@@ -79,9 +87,15 @@ async function belep(){const r=await gh("");G.ag=r.default_branch;let d={};
  try{const f=await gh("/contents/adatok.json?ref="+encodeURIComponent(G.ag));d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g,"")),c=>c.charCodeAt(0))))}catch(e){if(e.st!==404)throw e}
  D={...structuredClone(ALAP),...atalakit(d)};if(!Array.isArray(D.titkok))D.titkok=[];if(!Array.isArray(D.bolt))D.bolt=[];regi=kepek(D);
  try{localStorage.setItem(tar,JSON.stringify(G))}catch{}
- $("belep").hidden=true;$("app").hidden=$("also").hidden=false;allapot("Minden mentve");rajz()}
-$("gGo").onclick=async()=>{G={f:$("gFel").value.trim(),t:$("gTar").value.trim(),k:$("gKul").value.trim()||G.k};$("gHiba").textContent="Kapcsolódás…";try{await belep()}catch(e){$("gHiba").textContent=e.message}};
-if(G.k)belep().catch(e=>$("gHiba").textContent=e.message);
+ $("belep").hidden=$("varj").hidden=true;$("app").hidden=$("also").hidden=false;allapot("Minden mentve");rajz()}
+$("urlap").onsubmit=async e=>{e.preventDefault();G={f:$("gFel").value.trim(),t:$("gTar").value.trim(),k:$("gKul").value.trim()};$("gHiba").textContent="Kapcsolódás…";try{await belep()}catch(e){$("tarSor").hidden=false;$("gHiba").textContent=e.message}};
+// Mentett kulcsnál nem kérünk semmit; ha csak a net hibázik, a kulcs megmarad
+const urlap=()=>{$("varj").hidden=true;$("belep").hidden=false};
+async function magatol(){$("belep").hidden=true;$("varj").hidden=false;$("vCim").textContent="Belépés…";$("vHiba").textContent="";$("vUjra").hidden=$("vMas").hidden=true;
+ try{await belep()}catch(e){if(e.st===401){urlap();$("gHiba").textContent="A kulcs lejárt vagy törölték. Adj meg egy újat.";return}$("vCim").textContent="Most nem sikerült belépni";$("vHiba").textContent=e.message;$("vUjra").hidden=$("vMas").hidden=false}}
+$("vUjra").onclick=magatol;$("vMas").onclick=urlap;
+// Kérjük a böngészőt, hogy ne törölje a mentett belépést
+navigator.storage?.persist?.().catch(()=>{});
 const nap=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
 const hanyadik=(nap_,elso,uz)=>Math.max(0,nap_-nap(elso)-new Set(uz.filter(u=>u.datum&&nap(u.datum)>=nap(elso)&&nap(u.datum)<nap_).map(u=>u.datum)).size);
 // Melyik üzenet mikor látszik legközelebb
@@ -162,6 +176,7 @@ $("ment").onclick=async()=>{
    await gh("/git/refs/heads/"+ag,{method:"PATCH",body:{sha:c.sha}});break}catch(e){if(p>1||![409,422].includes(e.st))throw e;await new Promise(r=>setTimeout(r,1500))}}
   uj={};regi=most;valt=false;const h=D.keptar.filter(x=>!evJo(x)).length;allapot("Mentve. Pár perc, és kint van."+(h?" "+h+" képhez még hiányzik az év.":"")+(D.bolt.some(x=>!x.nev||!(+x.ar>0))?" Van jutalom név vagy ár nélkül, az nem látszik.":""))}
  catch(e){$("ment").disabled=false;allapot(e.message)}$("app").inert=false};
+if(G.k)magatol();
 </script>
 </body>
 </html>

@@ -1,0 +1,6 @@
+{
+ "name": "Kezelő", "short_name": "Kezelő", "lang": "hu", "id": "kezelo",
+ "start_url": "./kezelo.html", "scope": "./kezelo.html", "display": "standalone",
+ "background_color": "#f6ecd9", "theme_color": "#f6ecd9",
+ "icons": [{"src": "ikon/kezelo-192.png", "sizes": "192x192", "type": "image/png"}]
+}
