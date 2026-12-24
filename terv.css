@@ -44,3 +44,11 @@
 .terv .tnapal{margin:2px 0 8px;font-size:15px}.tk>.tuj{margin-top:10px}
 .tszerk{margin:8px 0!important}.tszerk.tk{box-shadow:none;padding:12px 0 4px;border-radius:0;border-top:1.5px solid #3b2b261c}.tszerk .tket .tf{width:auto;padding:12px 24px}
 .tszerk{scroll-margin-bottom:120px}
+.tseg button{font-size:15.5px;min-width:0}
+.tossz{text-align:center}.tossz .tnev{font-size:36px;margin:2px 0}.tossz .tmegj{margin-top:10px}
+.tvar{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:11px;align-items:center;border:2px solid #3b2b2622;background:#fffaf0;border-radius:16px;padding:11px 12px;margin-top:9px;cursor:pointer}.tvar.egy{grid-template-columns:minmax(0,1fr) auto;border:0;background:none;padding:4px 0 0;cursor:default}
+.tvar.jo:not(.egy){border-color:#4c7d62;background:#e6efdf}.tvar.ki{opacity:.72}.tvar a{color:#a9322d;font-weight:700}
+.tvalb{width:32px;height:32px;border-radius:50%;border:2px solid #3b2b2670;background:#fff;padding:0;position:relative}.tvalb::after{content:"";position:absolute;inset:-9px}.jo .tvalb{background:#4c7d62;border-color:#4c7d62;color:#fff}.tvalb svg{display:block;width:22px;margin:auto}
+.tar_{text-align:right;white-space:nowrap}.tar_ b{font-size:16.5px}.tar_ small{font-size:13px}
+.tvsz{border-top:2px dashed #3b2b2630;padding-top:12px}.terv .tkal{align-items:end}.terv .tkal .tcb{min-height:48px}
+.terv>.tszerk.tk{padding:15px;border-radius:22px;border:0;box-shadow:0 8px 18px #0004;margin:0!important}
