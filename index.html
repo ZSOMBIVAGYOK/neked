@@ -60,8 +60,12 @@ nav button.on{background:var(--red);color:#fff}
 .mem::after{content:"";position:absolute;inset:6px;border:2px dashed var(--thread);border-radius:8px}
 .mem img{width:100%;height:100%;object-fit:cover;display:none}
 .mem.up img{display:block}.mem.up::after{display:none}.mem.ok{opacity:.55}
-.vaszon{width:100%;border-radius:20px;background:#1d2c4d;box-shadow:0 14px 26px #0005;touch-action:none;display:block}
-#fVaszon{aspect-ratio:1/1;background:#3f655d}
+.csikok{position:relative;width:min(100%,54svh);aspect-ratio:1;border:9px solid var(--cream);background:var(--cream);border-radius:18px;box-shadow:0 14px 26px #0005;touch-action:none}
+.csik{position:absolute;left:0;width:100%;overflow:hidden;cursor:grab;transition:top .16s;border-radius:7px}
+.csik img{position:absolute;left:0;width:100%;height:800%;object-fit:cover;pointer-events:none}
+.csik::after{content:"";position:absolute;inset:0;border:1.5px solid var(--cream);border-radius:7px}
+.csik.fog{transition:none;z-index:2;box-shadow:0 8px 18px #000a;outline:3px solid var(--red);transform:scale(1.02)}
+.csikok.kesz .csik{border-radius:0}.csikok.kesz .csik::after{display:none}
 #iGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:88%}
 .pol{position:relative;border:0;background:var(--cream);color:var(--ink);padding:8px 8px 0;border-radius:6px;box-shadow:0 8px 16px #0005;transition:transform .2s}
 .pol:nth-child(odd){transform:rotate(-2deg)}.pol:nth-child(even){transform:rotate(1.6deg)}
@@ -213,14 +217,14 @@ eltunt:{nev:"Melyik tűnt el?",al:"jegyezd meg jól",szin:"#d9c7e8",van:()=>D.ke
 vadasz:{nev:"Fotóvadász",al:"találd meg időre",szin:"#7fb4c9",van:()=>D.keptar.length>5,ikon:'<circle cx="30" cy="30" r="20" fill="none" stroke="#3b2b26" stroke-width="5"/><circle cx="30" cy="30" r="8" fill="#c8413b"/><path d="M30 2v14M30 44v14M2 30h14M44 30h14" stroke="#3b2b26" stroke-width="5" stroke-linecap="round"/>',f:vadasz},
 evszam:{nev:"Melyik évben?",al:"találd ki az évet",szin:"#f0b95b",van:()=>datumos().length>2,ikon:'<rect x="6" y="11" width="48" height="43" rx="6" fill="#f6ecd9" stroke="#3b2b26" stroke-width="4"/><path d="M6 24h48" stroke="#3b2b26" stroke-width="10"/><path d="M18 5v12M42 5v12" stroke="#3b2b26" stroke-width="5" stroke-linecap="round"/><path d="M25 36c0-8 11-7 11 0 0 4-5 4-5 7M31 48v.5" fill="none" stroke="#c8413b" stroke-width="4" stroke-linecap="round"/>',f:evszam},
 idorend:{nev:"Időutazás",al:"melyik volt előbb?",szin:"#f6ecd9",van:vanSorozat,ikon:'<g transform="rotate(-9 20 30)"><rect x="5" y="12" width="29" height="36" rx="3" fill="#3b2b26"/><rect x="9" y="16" width="21" height="22" fill="#9cc3b0"/></g><g transform="rotate(8 40 32)"><rect x="26" y="14" width="29" height="36" rx="3" fill="#c8413b"/><rect x="30" y="18" width="21" height="22" fill="#f3d9b0"/></g>',f:idorend},
-szivfogo:{nev:"Szívfogó",al:"kapd el mindet",szin:"#9cc3b0",van:()=>true,ikon:'<path d="M30 30C17 21 13 16 13 11a8 8 0 0 1 17-2 8 8 0 0 1 17 2c0 5-4 10-17 19Z" fill="#c8413b"/><path d="M8 36h44l-6 18H14Z" fill="#3b2b26"/><path d="M14 43h32" stroke="#f3d9b0" stroke-width="3" stroke-dasharray="5 4"/>',f:szivfogo}
+csik:{nev:"Csíkos kirakó",al:"húzd sorba",szin:"#9cc3b0",van:()=>D.keptar.length>0,ikon:'<rect x="9" y="6" width="42" height="10" rx="3" fill="#c8413b"/><rect x="3" y="19" width="42" height="10" rx="3" fill="#3b2b26"/><rect x="15" y="32" width="42" height="10" rx="3" fill="#f6ecd9"/><rect x="9" y="45" width="42" height="10" rx="3" fill="#6b4a7d"/>',f:csik}
 };
 function menu(){document.querySelector(".menu").replaceChildren(...Object.entries(J).filter(([,j])=>j.van()).map(([id,j])=>{const b=el("button",{onclick:()=>indit(id)});b.dataset.j=id;b.style.background=j.szin;b.innerHTML='<span><svg viewBox="0 0 60 60">'+j.ikon+"</svg><b>"+j.nev+"</b><small>"+j.al+"</small></span>";return b}))}
 const allas=t=>$("allas").textContent=t,sugo=t=>$("sugo").textContent=t;
 // Titkos üzenet: véletlen sorrend, ismétlés csak ha már mind volt
 const ALAPTITOK=["Ügyes vagy! Tudtam, hogy menni fog.","Ezért jár egy puszi. Szólj, és behajthatod.","Veled még a játék is jobb."];
 function titok(){const l=D.titkok.length?D.titkok:ALAPTITOK;let h=olvas("titok",[]).filter(t=>l.includes(t));if(!h.length){h=kever(l);const e=olvas("titokUt","");if(h.length>1&&h[0]===e)h.push(h.shift())}const t=h.shift();ir("titok",h);ir("titokUt",t);return t}
-function indit(id){go("jatek");const k=kor,j=J[id],el_=()=>k===kor;$("jNev").textContent=j.nev;$("ter").replaceChildren();allas("");$("win").classList.remove("on");$("ujra").textContent="Új képekkel";if(id==="szivfogo")$("ujra").textContent="Újrakezdés";$("ujra").onclick=()=>indit(id);
+function indit(id){go("jatek");const k=kor,j=J[id],el_=()=>k===kor;$("jNev").textContent=j.nev;$("ter").replaceChildren();allas("");$("win").classList.remove("on");$("ujra").textContent="Új képekkel";$("ujra").onclick=()=>indit(id);
  j.f($("ter"),(e,bonusz=0)=>{if(!el_())return;const n=3+bonusz;rogzit({["szivek/"+azon()]:{n,j:id}});$("kapott").innerHTML="+"+n+" "+SZ;$("ered").textContent=e||"";$("titok").textContent=titok();$("win").classList.add("on");$("ujra").textContent="Még egyszer";$("win").scrollIntoView({block:"nearest",behavior:"smooth"})},el_)}
 
 function racs9(ter,x,extra){const g=el("div",{className:"grid "+extra});g.style.gridTemplateColumns="repeat(3,1fr)";ter.append(g);return[g,[...Array(9).keys()].map(()=>{const b=el("button",{className:"tile"},el("img",{src:x.kep,alt:""}));g.append(b);return b})]}
@@ -265,19 +269,13 @@ function idorend(ter,nyer,el_){let IR=[];for(let q=0;q<8&&IR.length<4;q++){const
  r.forEach(v=>{const b=el("button",{className:"pol"},el("img",{src:kis(IR[v]),alt:""}),el("span",{textContent:"?"}),el("i"));b.dataset.v=v;b.dataset.k=IR[v].kep;b.setAttribute("aria-label","Fotó");b.onclick=()=>{if(v<i)return;if(v!==i){hiba++;b.classList.add("rossz");setTimeout(()=>b.classList.remove("rossz"),450);sugo("Hm, volt ennél korábbi is.");return}
   i++;b.classList.add("kesz");b.children[1].textContent=IR[v].felirat||mikorVolt(IR[v]);b.children[2].textContent=i;allas(i+" / "+n);sugo(i<n?"Igen! És utána?":"Meglett a sorrend!");if(i===n)setTimeout(()=>{if(!el_())return;[...g.children].sort((a,c)=>a.dataset.v-c.dataset.v).forEach(e=>g.append(e));nyer(hiba?hiba+" tévedéssel":"Elsőre, hiba nélkül!",Math.max(0,2-hiba))},700)};g.append(b)})}
 
-// Szívfogó
-function szivfogo(ter,nyer,el_){const SZIVCEL=[12,15,18][Math.random()*3|0],c=el("canvas",{id:"fVaszon",className:"vaszon"});ter.append(c);sugo("Húzd az ujjad, és kapd el a szíveket. A felhő elvisz egyet.");const x=c.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2);c.width=c.height=c.clientWidth*dpr;const k=c.width/300;x.setTransform(k,0,0,k,0,0);
- let px=150,cel=150,pont=0,es=[],ido=0,kov=0,vege=false,elozo=null;const kiir=()=>allas(pont+" / "+SZIVCEL);kiir();
- c.onpointerdown=c.onpointermove=e=>{const r=c.getBoundingClientRect();cel=Math.max(32,Math.min(268,(e.clientX-r.left)/r.width*300))};
- const sziv=(a,b,s)=>{x.save();x.translate(a,b);x.scale(s,s);x.fillStyle="#e2574f";x.beginPath();x.moveTo(0,12);x.bezierCurveTo(-22,-4,-12,-18,0,-7);x.bezierCurveTo(12,-18,22,-4,0,12);x.fill();x.restore()};
- const kor_=(a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
- function kosar(a){x.strokeStyle="#c08a5c";x.lineWidth=5;x.beginPath();x.arc(a,262,27,Math.PI,0);x.stroke();x.fillStyle="#c08a5c";x.beginPath();x.moveTo(a-37,258);x.lineTo(a+37,258);x.lineTo(a+28,294);x.lineTo(a-28,294);x.fill();x.strokeStyle="#f6ecd9";x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();x.moveTo(a-31,267);x.lineTo(a+31,267);x.moveTo(a-26,285);x.lineTo(a+26,285);x.stroke();x.setLineDash([])}
- function kep(){x.clearRect(0,0,300,300);es.forEach(o=>{if(o.f){kor_(o.x-10,o.y,9,"#b9c4c8");kor_(o.x+10,o.y,9,"#b9c4c8");kor_(o.x,o.y-5,12,"#b9c4c8")}else sziv(o.x,o.y,o.s)});kosar(px)}
- function lep(t){if(!el_())return;const d=Math.min(.05,elozo===null?0:(t-elozo)/1000);elozo=t;ido+=d;px+=(cel-px)*Math.min(1,d*16);
-  if(ido>kov){kov=ido+.62;es.push({x:25+Math.random()*250,y:-20,v:95+Math.random()*50+pont*3,s:.95+Math.random()*.35,f:Math.random()<.2})}
-  es=es.filter(o=>{o.y+=o.v*d;if(o.y>232&&o.y<285&&Math.abs(o.x-px)<36){pont=Math.max(0,pont+(o.f?-1:1));kiir();return false}return o.y<325});kep();
-  if(pont>=SZIVCEL){vege=true;nyer(SZIVCEL+" szív a kosárban",(SZIVCEL-12)/3)}if(!vege)requestAnimationFrame(lep)}
- kep();requestAnimationFrame(lep)}
+// Csíkos kirakó: a csíkok húzással cserélnek helyet
+function csik(ter,nyer){const N=8,x=egyKep(),g=el("div",{className:"csikok"});let r,lep=0,vege=false,fog=null;sugo("Húzd a csíkokat a helyükre.");do r=kever([...Array(N).keys()]);while(r.filter((v,i)=>v===i).length>1);
+ const t=[...Array(N).keys()].map(v=>{const b=el("div",{className:"csik"},el("img",{src:x.kep,alt:"",draggable:false}));b.dataset.v=v;b.style.height=100/N+"%";b.firstChild.style.top=-v*100+"%";g.append(b);return b});ter.append(g);
+ const rajz=()=>{r.forEach((v,i)=>{if(!fog||fog.v!==v)t[v].style.top=i*100/N+"%"});allas(lep+" húzás, "+r.filter((v,i)=>v===i).length+" / "+N+" jó")};
+ g.onpointerdown=e=>{const b=e.target.closest(".csik");if(!b||vege||fog)return;const q=g.getBoundingClientRect(),v=+b.dataset.v,h=g.clientHeight/N,ind=r.indexOf(v);fog={v,b,id:e.pointerId,h,ind,el:e.clientY-q.top-g.clientTop-ind*h};g.setPointerCapture(e.pointerId);b.classList.add("fog")};
+ g.onpointermove=e=>{if(!fog||e.pointerId!==fog.id)return;const y=Math.max(-fog.h*.3,Math.min(fog.h*(N-.7),e.clientY-g.getBoundingClientRect().top-g.clientTop-fog.el)),uj=Math.max(0,Math.min(N-1,Math.round(y/fog.h))),i=r.indexOf(fog.v);fog.b.style.top=y+"px";if(uj!==i){r.splice(i,1);r.splice(uj,0,fog.v);rajz()}};
+ g.onpointerup=g.onpointercancel=e=>{if(!fog||e.pointerId!==fog.id)return;const{b,v,ind}=fog;fog=null;b.classList.remove("fog");if(r.indexOf(v)!==ind)lep++;rajz();if(r.every((v,i)=>v===i)){vege=true;g.classList.add("kesz");nyer(lep+" húzásból megvan",lep<=N?2:lep<=N+4?1:0)}};rajz()}
 
 (async()=>{try{const v=await fetch("adatok.json?t="+Date.now(),{cache:"no-store"});if(!v.ok)throw 0;D={...D,...atalakit(await v.json())};ir("adat",D)}catch{D=olvas("adat",D)}if(!Array.isArray(D.bolt))D.bolt=[];mai();menu();kiir();letolt()})();
 // Ha nyitva maradt az oldal és közben új nap lett, frissül
