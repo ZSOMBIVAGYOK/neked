@@ -19,18 +19,27 @@
 :root{--felt:#2f4a45;--felt2:#263d39;--cream:#f6ecd9;--ink:#3b2b26;--red:#c8413b;--red2:#a9322d;--thread:#f3d9b0;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 html{background:#2a433e;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;margin:0}
-body::before{content:"";position:fixed;inset:-60px 0;z-index:-1;background:radial-gradient(circle at 50% 30%,var(--felt),var(--felt2))}
-body{min-height:100svh;overscroll-behavior-y:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;color:var(--cream);font:500 17px/1.45 Nunito,sans-serif;text-align:center}
+body::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 30%,var(--felt),var(--felt2))}
+/* A lap maga sosem görög, csak a main belül: így az alsó sáv minden fülön ugyanott marad */
+html{height:100%;overflow:hidden}
+body{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;color:var(--cream);font:500 17px/1.45 Nunito,sans-serif;text-align:center}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px dashed var(--thread);outline-offset:4px}
-main{min-height:100svh;max-width:430px;margin:auto;padding:calc(var(--st) + 20px) 18px calc(var(--sb)*.6 + 96px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+main{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:430px;margin:0 auto;padding:calc(var(--st) + 20px) 18px calc(var(--sb)*.6 + 96px);display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:20px}
+main>*{flex-shrink:0}
+main::-webkit-scrollbar{display:none}
 main.on{display:flex}
 h1{font:700 44px/1.1 Caveat,cursive}
 h2{font:700 38px/1.1 Caveat,cursive}
-nav{position:fixed;left:50%;bottom:calc(var(--sb)*.6 + 12px);transform:translateX(-50%);width:min(calc(100% - 24px),410px);display:flex;background:var(--cream);border-radius:26px;padding:5px;box-shadow:0 8px 20px #0006;z-index:5}
-nav button{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-weight:700;font-size:12px;line-height:1.2;padding:8px 0 7px;border-radius:21px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav{position:absolute;left:50%;bottom:calc(var(--sb)*.6 + 12px);transform:translateX(-50%);width:min(calc(100% - 24px),410px);display:flex;border-radius:30px;padding:5px;z-index:5;touch-action:none;color:var(--cream);
+ background:linear-gradient(180deg,#5f837b80,#2a443f99 45%,#223934a6);-webkit-backdrop-filter:blur(20px) saturate(180%) brightness(.62);backdrop-filter:blur(20px) saturate(180%) brightness(.62);
+ box-shadow:0 12px 30px #0007,inset 0 1px 0 #ffffff66,inset 0 0 0 1px #ffffff26,inset 0 -8px 14px -8px #ffffff2e}
+.jelzo{position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px)/5);border-radius:25px;transform:translateX(calc(var(--i,0)*100%));transition:transform .42s cubic-bezier(.3,1.35,.5,1);
+ background:linear-gradient(180deg,#e0695fe6,#b9352fe6);box-shadow:0 4px 12px #0005,inset 0 1px 0 #ffffff80,inset 0 0 0 1px #ffffff30}
+.huz .jelzo{transition:none}
+nav button{position:relative;flex:1;min-width:0;border:0;background:none;color:inherit;font-weight:700;font-size:12px;line-height:1.2;padding:8px 0 7px;border-radius:21px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-nav button.on{background:var(--red);color:#fff}
+nav button.on{color:#fff}
 #heart{background:none;border:0;width:min(66vw,34svh,280px);animation:beat 1.6s ease-in-out infinite}
 #heart svg{width:100%;display:block;filter:drop-shadow(0 12px 14px #0006)}
 @keyframes beat{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.06)}28%{transform:scale(1.02)}}
@@ -132,7 +141,7 @@ button.lev{display:flex;align-items:center;gap:14px;background:var(--red);color:
 
 <main id="tervek"><div class="terv" id="tervHely"></div></main>
 
-<nav><button data-go="ma" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C5 15 2 11.500 2 7.500a5 5 0 0 1 10-1.500 5 5 0 0 1 10 1.500c0 4-3 7.500-10 12.500Z"/></svg>Ma</button><button data-go="jatekok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7c-1-4 5-4 4 0h7v6c-4-1-4 5 0 4v5H3Z"/></svg>Játékok</button><button data-go="tervek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4ZM4 10.500h16M8 3v5M16 3v5"/><path d="M12 18.500c-2-1.500-3-2.300-3-3.500a1.500 1.500 0 0 1 3-.4 1.500 1.500 0 0 1 3 .4c0 1.200-1 2-3 3.500Z"/></svg>Terveink</button><button data-go="tar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3ZM3.500 6l8.500 7 8.500-7"/></svg>Üzenetek</button><button data-go="bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4ZM3 6h18v4H3ZM12 6v14M12 6C8 6 7 2 9.500 2S12 6 12 6s0-4 2.500-4S16 6 12 6"/></svg>Beváltás</button></nav>
+<nav><i class="jelzo" aria-hidden="true"></i><button data-go="ma" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C5 15 2 11.500 2 7.500a5 5 0 0 1 10-1.500 5 5 0 0 1 10 1.500c0 4-3 7.500-10 12.500Z"/></svg>Ma</button><button data-go="jatekok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7c-1-4 5-4 4 0h7v6c-4-1-4 5 0 4v5H3Z"/></svg>Játékok</button><button data-go="tervek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4ZM4 10.500h16M8 3v5M16 3v5"/><path d="M12 18.500c-2-1.500-3-2.300-3-3.500a1.500 1.500 0 0 1 3-.4 1.500 1.500 0 0 1 3 .4c0 1.200-1 2-3 3.500Z"/></svg>Terveink</button><button data-go="tar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3ZM3.500 6l8.500 7 8.500-7"/></svg>Üzenetek</button><button data-go="bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4ZM3 6h18v4H3ZM12 6v14M12 6C8 6 7 2 9.500 2S12 6 12 6s0-4 2.500-4S16 6 12 6"/></svg>Beváltás</button></nav>
 
 <script src="terv.js?v=2"></script>
 <script>
@@ -154,7 +163,9 @@ const elobb=(a,b)=>{for(const k of["ev","ho","nap"]){if(!a[k]||!b[k])return 0;if
 const HO=["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
 const mikorVolt=x=>x.ev+"."+(x.ho?" "+HO[x.ho-1]:"")+(x.ho&&x.nap?" "+(+x.nap)+".":"");
 let kor=0;
-function go(id){kor++;document.querySelectorAll("main").forEach(m=>m.classList.toggle("on",m.id===id));const f=id==="jatek"?"jatekok":id;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===f));document.querySelector("nav").hidden=id==="jatek";scrollTo(0,0);if(id==="tar")tarRajz();if(id==="bolt")boltRajz();if(id==="tervek")Terv.mutat($("tervHely"));else Terv.rejt()}
+const jelzo=i=>document.querySelector("nav").style.setProperty("--i",i);
+const gorget=(y,s)=>document.querySelector("main.on").scrollTo({top:y,behavior:s||"auto"});
+function go(id){kor++;document.querySelectorAll("main").forEach(m=>m.classList.toggle("on",m.id===id));const f=id==="jatek"?"jatekok":id;document.querySelectorAll("nav button").forEach(b=>{const on=b.dataset.go===f;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");if(on)jelzo([...b.parentNode.querySelectorAll("button")].indexOf(b))});document.querySelector("nav").hidden=id==="jatek";gorget(0);if(id==="tar")tarRajz();if(id==="bolt")boltRajz();if(id==="tervek")Terv.mutat($("tervHely"));else Terv.rejt()}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 
 // ---- Közös haladás: minden eszközön ugyanaz. Csak szívek, beváltások és megnyitott napok kerülnek ide. ----
@@ -178,10 +189,16 @@ function boltRajz(uzi){const A=D.bolt.filter(x=>x.nev&&+x.ar>0),a=allapot(),e=eg
  $("aruk").replaceChildren(...A.map(x=>{const c=el("div",{className:"aru"+(x.kep?"":" nincs")}),s=el("div"),l=el("div",{className:"lab"}),ar=el("span",{className:"ar"});ar.innerHTML=SZ+ +x.ar;if(x.kep)c.append(el("img",{src:x.kep,alt:""}));s.append(el("b",{textContent:x.nev}));if(x.leiras)s.append(el("p",{textContent:x.leiras}));l.append(ar);
   if(x.egyszer&&B.some(b=>b[1].aru===x.id))l.append(el("button",{textContent:"Már beváltottad",disabled:true}));
   else if(e<+x.ar)l.append(el("button",{textContent:"Még "+(+x.ar-e)+" szív kell",disabled:true}));
-  else if(biztos===x.id)l.append(el("button",{className:"m",textContent:"Mégse",onclick:()=>{biztos=null;boltRajz()}}),el("button",{textContent:"Igen, kérem!",onclick:()=>{biztos=null;if(egyenleg()<+x.ar)return boltRajz();rogzit({["bevalt/"+azon()]:{aru:x.id,nev:x.nev,ar:+x.ar,ido:Date.now()}});boltRajz("Beváltottad: "+x.nev+"!");scrollTo({top:0,behavior:"smooth"})}}));
+  else if(biztos===x.id)l.append(el("button",{className:"m",textContent:"Mégse",onclick:()=>{biztos=null;boltRajz()}}),el("button",{textContent:"Igen, kérem!",onclick:()=>{biztos=null;if(egyenleg()<+x.ar)return boltRajz();rogzit({["bevalt/"+azon()]:{aru:x.id,nev:x.nev,ar:+x.ar,ido:Date.now()}});boltRajz("Beváltottad: "+x.nev+"!");gorget(0,"smooth")}}));
   else l.append(el("button",{textContent:"Beváltom",onclick:()=>{biztos=x.id;boltRajz()}}));
   s.append(l);c.append(s);return c}));
  $("vCim").hidden=!B.length;$("volt").replaceChildren(...B.map(([,b])=>el("div",{className:"lev"},el("b",{textContent:new Date(b.ido).toLocaleDateString("hu-HU",{month:"long",day:"numeric"})+(b.kesz?" · megkaptad":" · hamarosan megkapod")}),el("p",{textContent:b.nev+", "+b.ar+" szív"}))))}
+
+// Az alsó sávon ujjal végighúzva is lehet fület váltani
+{const n=document.querySelector("nav"),B=[...n.querySelectorAll("button")];let h=null;const hol=e=>{const q=n.getBoundingClientRect(),w=(q.width-10)/B.length;return Math.max(0,Math.min(B.length-1,(e.clientX-q.left-5)/w-.5))};
+ n.onpointerdown=e=>{h={x:e.clientX,id:e.pointerId,megy:false}};
+ n.onpointermove=e=>{if(!h||e.pointerId!==h.id)return;if(!h.megy){if(Math.abs(e.clientX-h.x)<9)return;h.megy=true;n.classList.add("huz");n.setPointerCapture(h.id)}const i=hol(e);jelzo(i);B.forEach((b,q)=>b.classList.toggle("on",q===Math.round(i)))};
+ const vege=e=>{if(!h||e.pointerId!==h.id)return;const m=h.megy;h=null;if(!m)return;n.classList.remove("huz");go(B[Math.round(hol(e))].dataset.go)};n.onpointerup=vege;n.onpointercancel=vege}
 
 // ---- Napi üzenet ----
 // Az időzített napok nem fogyasztanak a sorból
@@ -198,7 +215,7 @@ function tarRajz(){const L=$("lista"),tavol=allapot().nyitott||{};L.replaceChild
  $("tarHint").textContent=ma>e?"Itt vannak a korábbi napok üzenetei.":"Itt gyűlnek majd az üzenetek. Az első holnap kerül ide.";
  for(let n=ma-1;n>=e;n--){const m=nyitott[iso(n)]||(tavol[iso(n)]&&uzenet(n));
   if(m){const d=el("div",{className:"lev"},el("b",{textContent:napNev(n)}),el("p",{textContent:m.szoveg}));if(m.foto)d.append(el("img",{src:m.foto,alt:"Közös fotónk",loading:"lazy",onerror:e=>e.target.remove()}));L.append(d)}
-  else{const b=el("button",{className:"lev",onclick:()=>{const y=scrollY;megnyit(n);tarRajz();scrollTo(0,y)}});b.innerHTML='<svg viewBox="0 0 44 32"><rect x="1.5" y="1.5" width="41" height="29" rx="4" fill="#f6ecd9"/><path d="M3 4l19 14L41 4" fill="none" stroke="#a9322d" stroke-width="2.5"/></svg><span><b></b>Ezt még nem nyitottad ki</span>';b.querySelector("b").textContent=napNev(n);L.append(b)}}}
+  else{const b=el("button",{className:"lev",onclick:()=>{const y=$("tar").scrollTop;megnyit(n);tarRajz();gorget(y)}});b.innerHTML='<svg viewBox="0 0 44 32"><rect x="1.5" y="1.5" width="41" height="29" rx="4" fill="#f6ecd9"/><path d="M3 4l19 14L41 4" fill="none" stroke="#a9322d" stroke-width="2.5"/></svg><span><b></b>Ezt még nem nyitottad ki</span>';b.querySelector("b").textContent=napNev(n);L.append(b)}}}
 
 // ---- Játékok: minden indításkor véletlen képek a képtárból ----
 const datumos=()=>D.keptar.filter(evJo);
@@ -286,6 +303,8 @@ function csik(ter,nyer){const N=8,x=egyKep(),g=el("div",{className:"csikok"});le
  // A közös programok képei is bekerülnek a játékokba
  const alap=D.keptar;let kor2=0;const emlek=async()=>{const k=++kor2,e=await Terv.emlekek();if(k!==kor2)return;D.keptar=[...alap,...e];if(!$("jatek").classList.contains("on"))menu()};
  try{await Terv.init({en:"b",cim:true,hely:$("tervHely"),egyutt:()=>D.egyutt,valtozott:emlek});emlek();await Terv.frissit();if($("tervek").classList.contains("on"))Terv.mutat()}catch{}})();
+// Billentyűzet után az iPhone elcsúszva hagyhatja a lapot
+addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement?.matches("input,textarea"))window.scrollTo(0,0)},60));
 // Ha nyitva maradt az oldal és közben új nap lett, frissül
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(new Date().toDateString()!==most.toDateString())location.reload();else letolt()});
 </script>
