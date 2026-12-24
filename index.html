@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2f4a45">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Neked">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikon/192.png">
@@ -32,13 +32,16 @@ main.on{display:flex}
 h1{font:700 44px/1.1 Caveat,cursive}
 h2{font:700 38px/1.1 Caveat,cursive}
 nav{position:absolute;left:50%;bottom:calc(var(--sb)*.6 + 12px);transform:translateX(-50%);width:min(calc(100% - 24px),410px);display:flex;border-radius:30px;padding:5px;z-index:5;touch-action:none;color:var(--cream);
- background:linear-gradient(180deg,#5f837b80,#2a443f99 45%,#223934a6);-webkit-backdrop-filter:blur(20px) saturate(180%) brightness(.62);backdrop-filter:blur(20px) saturate(180%) brightness(.62);
- box-shadow:0 12px 30px #0007,inset 0 1px 0 #ffffff66,inset 0 0 0 1px #ffffff26,inset 0 -8px 14px -8px #ffffff2e}
-.jelzo{position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px)/5);border-radius:25px;transform:translateX(calc(var(--i,0)*100%));transition:transform .42s cubic-bezier(.3,1.35,.5,1);
- background:linear-gradient(180deg,#e0695fe6,#b9352fe6);box-shadow:0 4px 12px #0005,inset 0 1px 0 #ffffff80,inset 0 0 0 1px #ffffff30}
+ background:linear-gradient(180deg,#ffffff3d,#ffffff14 55%,#ffffff24);-webkit-backdrop-filter:blur(16px) saturate(190%) brightness(.58);backdrop-filter:blur(16px) saturate(190%) brightness(.58);
+ box-shadow:0 14px 34px #0008,inset 0 1.5px 1px #ffffffa6,inset 0 -1px 1px #ffffff52,inset 0 0 0 1px #ffffff2e}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){nav{background:#38544ef2}}
+.jelzo{position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px)/5);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.jelzo::before{content:"";position:absolute;inset:0;border-radius:25px;transition:transform .25s;background:linear-gradient(180deg,#ff8f8699,#d8483fa6);box-shadow:0 5px 14px #0005,inset 0 1.5px 1px #ffffffb3,inset 0 -1px 1px #ffffff59,inset 0 0 0 1px #ffffff38}
+.huz .jelzo::before{transform:scale(1.1,1.16)}
 .huz .jelzo{transition:none}
 nav button{position:relative;flex:1;min-width:0;border:0;background:none;color:inherit;font-weight:700;font-size:12px;line-height:1.2;padding:8px 0 7px;border-radius:21px;display:flex;flex-direction:column;align-items:center;gap:2px}
-nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+nav button{text-shadow:0 1px 3px #0007}
+nav svg{filter:drop-shadow(0 1px 2px #0006);width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 nav button.on{color:#fff}
 #heart{background:none;border:0;width:min(66vw,34svh,280px);animation:beat 1.6s ease-in-out infinite}
 #heart svg{width:100%;display:block;filter:drop-shadow(0 12px 14px #0006)}
@@ -107,7 +110,7 @@ nav[hidden]{display:none}
 .aru button{border:0;border-radius:99px;background:var(--red2);color:#fff;font-weight:700;font-size:15.5px;padding:10px 16px;min-height:44px}
 .aru button.m{background:none;color:var(--ink);border:1.5px solid #3b2b2650}.aru button:disabled{background:#3b2b2622;color:var(--ink)}
 #aruk,#volt{display:flex;flex-direction:column;gap:12px;width:100%}#volt .lev p{font:500 16px/1.4 Nunito,sans-serif;margin-top:2px}
-#kapott{font:700 26px/1 Nunito,sans-serif;margin-bottom:10px}
+#verz{opacity:.6;font-size:13px}#kapott{font:700 26px/1 Nunito,sans-serif;margin-bottom:10px}
 .lev{width:100%;border:0;text-align:left;background:var(--cream);color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 8px 16px #0004}
 .lev b{display:block;font-size:15px;color:var(--red2)}.lev p{font:500 26px/1.2 Caveat,cursive;margin-top:4px;overflow-wrap:anywhere}.lev img{width:100%;border-radius:10px;margin-top:10px;display:block}
 button.lev{display:flex;align-items:center;gap:14px;background:var(--red);color:#fff}button.lev b{color:var(--thread)}button.lev svg{width:44px;flex:none}
@@ -135,7 +138,7 @@ button.lev{display:flex;align-items:center;gap:14px;background:var(--red);color:
 
 <main id="jatek"><div class="top"><button class="pill" data-go="jatekok">Vissza</button><span id="allas"></span></div><h2 id="jNev"></h2><p id="sugo"></p><div id="ter"></div><div class="card win" id="win"><div class="inner"><p id="kapott"></p><p class="ered" id="ered"></p><p class="hand" id="titok"></p></div></div><button class="pill" id="ujra"></button></main>
 
-<main id="bolt"><h1>Beváltás</h1><p class="egy" data-egy></p><p id="bHint" role="status"></p><div id="aruk"></div><h2 id="vCim" hidden>Amit beváltottál</h2><div id="volt"></div></main>
+<main id="bolt"><h1>Beváltás</h1><p class="egy" data-egy></p><p id="bHint" role="status"></p><div id="aruk"></div><h2 id="vCim" hidden>Amit beváltottál</h2><div id="volt"></div><small id="verz"></small></main>
 
 <main id="tar"><h1>Üzenettár</h1><p id="tarHint"></p><div id="lista"></div></main>
 
@@ -163,6 +166,10 @@ const elobb=(a,b)=>{for(const k of["ev","ho","nap"]){if(!a[k]||!b[k])return 0;if
 const HO=["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
 const mikorVolt=x=>x.ev+"."+(x.ho?" "+HO[x.ho-1]:"")+(x.ho&&x.nap?" "+(+x.nap)+".":"");
 let kor=0;
+// Ha a telefon régi, elmentett változatot nyitott meg, egyszer frissre vált (a verzio.txt-vel együtt léptetendő)
+const VERZIO="9";$("verz").textContent=VERZIO+". változat";
+async function friss(){try{const v=(await(await fetch("verzio.txt?t="+Date.now(),{cache:"no-store"})).text()).trim();if(!/^\d+$/.test(v)||v===VERZIO||$("jatek").classList.contains("on")||document.querySelector(".tform")||sessionStorage.getItem("neked-friss")===v)return;sessionStorage.setItem("neked-friss",v);location.replace("./?v="+v)}catch{}}
+friss();
 const jelzo=i=>document.querySelector("nav").style.setProperty("--i",i);
 const gorget=(y,s)=>document.querySelector("main.on").scrollTo({top:y,behavior:s||"auto"});
 function go(id){kor++;document.querySelectorAll("main").forEach(m=>m.classList.toggle("on",m.id===id));const f=id==="jatek"?"jatekok":id;document.querySelectorAll("nav button").forEach(b=>{const on=b.dataset.go===f;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");if(on)jelzo([...b.parentNode.querySelectorAll("button")].indexOf(b))});document.querySelector("nav").hidden=id==="jatek";gorget(0);if(id==="tar")tarRajz();if(id==="bolt")boltRajz();if(id==="tervek")Terv.mutat($("tervHely"));else Terv.rejt()}
@@ -306,7 +313,7 @@ function csik(ter,nyer){const N=8,x=egyKep(),g=el("div",{className:"csikok"});le
 // Billentyűzet után az iPhone elcsúszva hagyhatja a lapot
 addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement?.matches("input,textarea"))window.scrollTo(0,0)},60));
 // Ha nyitva maradt az oldal és közben új nap lett, frissül
-document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(new Date().toDateString()!==most.toDateString())location.reload();else letolt()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(new Date().toDateString()!==most.toDateString())location.reload();else{letolt();friss()}});
 </script>
 </body>
 </html>
