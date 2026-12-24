@@ -177,9 +177,8 @@
    "kis": "kepek/1798127024764-2t2wq7-k.jpg",
    "felirat": "",
    "ev": "2025",
-   "ho": "12",
-   "nap": "23",
-   "auto": 1
+   "ho": "10",
+   "nap": "23"
   },
   {
    "kep": "kepek/1798127071684-n97zlf.jpg",
@@ -204,8 +203,16 @@
    "kis": "kepek/1798127071819-ixo1fc-k.jpg",
    "felirat": "",
    "ev": "2025",
-   "ho": "12",
-   "nap": "23",
+   "ho": "5",
+   "nap": "23"
+  },
+  {
+   "kep": "kepek/1798127160913-ocbh1n.jpg",
+   "kis": "kepek/1798127160913-ocbh1n-k.jpg",
+   "felirat": "",
+   "ev": "2025",
+   "ho": "6",
+   "nap": "29",
    "auto": 1
   }
  ],
