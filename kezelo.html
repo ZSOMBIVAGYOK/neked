@@ -50,10 +50,10 @@ textarea{resize:vertical;min-height:76px}
 details{margin:12px 0;border:1.5px solid var(--line);border-radius:12px;padding:4px 14px}summary{font-weight:700;padding:10px 0;cursor:pointer}details[open]{padding-bottom:14px}
 [hidden]{display:none!important}
 </style>
-<link rel="stylesheet" href="terv.css?v=2">
+<link rel="stylesheet" href="terv.css?v=3">
 </head>
 <body>
-<header><h1>Kezelő</h1><p>Amit itt mentesz, az jelenik meg az oldalon. <small>8. változat</small></p></header>
+<header><h1>Kezelő</h1><p>Amit itt mentesz, az jelenik meg az oldalon. <small>9. változat</small></p></header>
 <main id="varj" hidden><section><h2 id="vCim">Belépés…</h2><p id="vHiba" role="alert"></p><button class="nagy" id="vUjra" hidden>Újra</button><button class="nagy" id="vMas" hidden>Másik kulcs megadása</button></section></main>
 <main id="belep"><section><h2>Belépés</h2><p>Ezen a telefonon csak egyszer kell. Ha az iPhone felajánlja a jelszó mentését, fogadd el, és legközelebb Face ID-vel is beléphetsz.</p>
 <form id="urlap"><label>GitHub felhasználónév<input id="gFel" name="username" autocapitalize="none" autocomplete="username" required></label>
@@ -64,7 +64,7 @@ details{margin:12px 0;border:1.5px solid var(--line);border-radius:12px;padding:
 <div id="app" hidden><nav class="tabs"></nav><main id="lap"></main></div>
 <div id="also" hidden><div><span id="all" role="status"></span><button id="ment">Mentés</button></div></div>
 <input type="file" id="fajl" accept="image/*" hidden>
-<script src="terv.js?v=2"></script>
+<script src="terv.js?v=3"></script>
 <script>
 const $=i=>document.getElementById(i),API="https://api.github.com/repos/";
 const ALAP={nev:"Szia, Szívem!",egyutt:"",elso:"2026-12-24",uzenetek:[],keptar:[],titkok:[],bolt:[]};
